@@ -94,6 +94,18 @@
   .btn-ticket{display:block;width:100%;margin:12px 0 0;padding:14px;font-weight:700;font-size:1.05rem;
     background:#ffedd5;color:#7c2d12;border-radius:var(--r)}
   .linea .x{background:transparent;color:var(--sub);font-size:1.1rem;padding:6px 8px}
+  .foto-prev{display:block;max-width:100%;max-height:220px;margin:10px auto 0;border-radius:10px;border:1px solid var(--line)}
+  .foto-grande{display:block;width:100%;height:auto;border-radius:10px;margin-top:10px}
+  .linea .f{background:#ffedd5;color:#7c2d12;font-size:1rem;padding:6px 8px;border-radius:8px}
+  .ia-est{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#eef6ff;color:#1e3a8a;font-size:.92rem}
+  .ia-est.err{background:#fdecec;color:var(--bad)}
+  .prod{display:flex;gap:6px;align-items:center;margin-top:6px}
+  .prod .pn{flex:1;min-width:0;padding:9px}
+  .prod .pp{width:84px;flex:none;padding:9px;text-align:right}
+  .prod button{background:transparent;color:var(--sub);padding:6px;font-size:1.05rem}
+  .suma{font-size:.88rem;color:var(--sub);margin-top:8px}
+  .suma.mal{color:var(--warn);font-weight:600}
+  details.box summary{cursor:pointer;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);font-weight:700;padding:4px 0}
   .chk-t{display:flex;gap:10px;align-items:center;margin:14px 0 0;color:var(--txt);font-size:.95rem}
   .chk-t input{width:22px;height:22px;flex:none}
   .empty{text-align:center;color:var(--sub);padding:48px 16px}
@@ -259,6 +271,10 @@
   <div class="sheet">
     <h3>🧾 Total de la compra</h3>
     <p style="color:var(--sub);margin:4px 0 0">Lo que marca el ticket, aunque se hayan traído más cosas de las pedidas.</p>
+    <label>📷 Foto del ticket — la app lo lee sola</label>
+    <input id="tkFoto" type="file" accept="image/*">
+    <img id="tkPrev" class="foto-prev hide" alt="Foto del ticket">
+    <div id="tkIA" class="ia-est hide"></div>
     <label>Total del ticket (€)</label>
     <input id="tkTotal" class="big-input" inputmode="decimal" placeholder="0,00 €">
     <label>¿Dónde?</label>
@@ -271,12 +287,28 @@
     <input id="tkFecha" type="date">
     <label>Nota (opcional)</label>
     <input id="tkNota" maxlength="80" placeholder="Ej. compra de la semana">
+    <label>Productos (opcional)</label>
+    <div id="tkProd"></div>
+    <button class="btn sec" id="tkAddProd" style="margin-top:8px">＋ Añadir producto</button>
+    <div id="tkSuma" class="suma"></div>
     <div class="row2">
       <button class="btn ghost" data-close>Cancelar</button>
       <button class="btn" id="tkOk">Guardar</button>
     </div>
   </div>
 </div>
+
+<!-- Sheet: ver foto del ticket -->
+<div class="back hide" id="sFoto">
+  <div class="sheet">
+    <h3 id="sfTit">🧾 Ticket</h3>
+    <div id="sfProd"></div>
+    <p id="sfCargando" style="color:var(--sub)">Cargando foto…</p>
+    <img id="sfImg" class="foto-grande hide" alt="Foto del ticket">
+    <button class="btn" data-close style="margin-top:12px">Cerrar</button>
+  </div>
+</div>
+<input id="fotoTarde" type="file" accept="image/*" class="hide">
 
 <div class="toast hide" id="toast"></div>
 
@@ -644,10 +676,20 @@ function pintarGastos(){
       <small>${tkMes.length} ticket${tkMes.length === 1 ? "" : "s"} este mes</small></div>
     <div class="box"><h4>🧾 Quién hizo la compra</h4>${sumarTk("pagoPor").map(filaTk).join("")}</div>
     <div class="box"><h4>🧾 Para quién era</h4>${sumarTk("para").map(filaTk).join("")}</div>
+    ${(() => {
+      const prods = tkMes.flatMap(t => (t.productos || []).map(pr => ({ ...pr, t })));
+      if (!prods.length) return "";
+      return `<details class="box"><summary>🛒 Lo comprado este mes · ${prods.length} producto${prods.length === 1 ? "" : "s"}</summary>
+        ${prods.map(pr => `<div class="linea"><span class="dot" style="--c:${colorDe(pr.t.pagoPor)}"></span>
+          <div class="t">${esc(pr.n)}${pr.c && pr.c !== 1 ? ` <small style="display:inline">×${esc(pr.c)}</small>` : ""}<small>${esc(pr.t.donde || "Compra")} · ${fechaTxt(pr.t.fecha)} · ${esc(nombreDe(pr.t.pagoPor, pr.t.pagoPorNombre))}</small></div>
+          <div class="v">${pr.p != null ? eur(pr.p) : ""}</div></div>`).join("")}</details>`;
+    })()}
     <div class="box"><h4>🧾 Tickets</h4>${tkMes.map(t => `<div class="linea">
       <span class="dot" style="--c:${colorDe(t.pagoPor)}"></span>
       <div class="t">${esc(t.donde || "Compra")}<small>${fechaTxt(t.fecha)} · hizo ${esc(nombreDe(t.pagoPor, t.pagoPorNombre))} · para ${esc(t.para === "familia" || !t.para ? "toda la familia" : nombreDe(t.para, t.paraNombre))}${t.nota ? " · " + esc(t.nota) : ""}</small></div>
       <div class="v">${eur(t.total)}</div>
+      ${t.foto || t.productos?.length ? `<button class="f" data-a="tver" data-id="${t.id}" aria-label="Ver ticket">🧾</button>` : ""}
+      ${t.foto ? "" : `<button class="x" data-a="tfoto" data-id="${t.id}" aria-label="Añadir foto">＋📷</button>`}
       ${puedoBorrar(t) ? `<button class="x" data-a="tdel" data-id="${t.id}" aria-label="Borrar ticket">🗑</button>` : ""}</div>`).join("")}</div>` : ""}`;
 
   $("#lista").innerHTML = `
@@ -675,9 +717,16 @@ $("#lista").onclick = async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   if (b.dataset.a === "mes"){ mesVista.setMonth(mesVista.getMonth() + Number(b.dataset.d)); return pintar(); }
   if (b.dataset.a === "tnuevo") return abrirTicket({});
+  if (b.dataset.a === "tver") return verTicket(b.dataset.id);
+  if (b.dataset.a === "tfoto"){ fotoPara = b.dataset.id; $("#fotoTarde").value = ""; $("#fotoTarde").click(); return; }
   if (b.dataset.a === "tdel"){
     if (!confirm("¿Borrar este ticket?")) return;
-    try { await deleteDoc(doc(db, "familias", familia.id, "items", b.dataset.id)); toast("Ticket borrado"); }
+    const t = tickets.find(x => x.id === b.dataset.id);
+    try {
+      await deleteDoc(doc(db, "familias", familia.id, "items", b.dataset.id));
+      if (t?.foto) deleteDoc(doc(db, "familias", familia.id, "fotos", b.dataset.id)).catch(() => {});
+      toast("Ticket borrado");
+    }
     catch(err){ toast(errTxt(err)); }
     return;
   }
@@ -722,6 +771,156 @@ $("#lista").onclick = async e => {
 
 /* ---------- Total de la compra (ticket) ---------- */
 function hoyISO(){ const d = new Date(), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+// Reduce la foto en el móvil para que quepa en Firestore (máx. ~700 KB)
+function leerImagen(file){
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let lado = 1400, q = 0.7, data = "";
+      for (let i = 0; i < 8; i++){
+        const k = Math.min(1, lado / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        data = c.toDataURL("image/jpeg", q);
+        if (data.length < 700000) return ok(data);
+        if (q > 0.45) q -= 0.1; else lado = Math.round(lado * 0.8);
+      }
+      data.length < 950000 ? ok(data) : mal(new Error("La foto es demasiado grande."));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("No se pudo leer la foto.")); };
+    img.src = url;
+  });
+}
+let fotoTicket = null, fotoPara = null;
+$("#tkFoto").onchange = async () => {
+  const f = $("#tkFoto").files[0]; fotoTicket = null; $("#tkPrev").classList.add("hide");
+  if (!f) return;
+  try { fotoTicket = await leerImagen(f); $("#tkPrev").src = fotoTicket; $("#tkPrev").classList.remove("hide"); }
+  catch(e){ return toast(e.message); }
+  leerTicketIA(fotoTicket);
+};
+
+/* ----- Lectura del ticket con Gemini (Firebase AI Logic) ----- */
+const IA_VER = "13.4.0";
+const IA_MODELOS = ["gemini-flash-latest", "gemini-4-hydrogen", "gemini-2.5-flash"];
+const IA_PROMPT = `Eres un lector de tickets de compra de España. Lee la foto y responde SOLO con JSON con esta forma:
+{"tienda": texto o null, "fecha": "AAAA-MM-DD" o null, "total": número o null,
+ "productos": [{"nombre": texto, "cantidad": número o null, "precio": número}]}
+- "precio" es el importe final de esa línea (ya multiplicado por la cantidad).
+- Usa punto como separador decimal. No incluyas subtotales, IVA, cambio, ni formas de pago como productos.
+- Escribe los nombres de producto de forma legible (por ejemplo "Leche entera 1L").
+- Si no puedes leer algo, pon null. No inventes nada.`;
+let iaModelo = null;
+async function modeloIA(nombre){
+  const A = await import(`https://www.gstatic.com/firebasejs/${IA_VER}/firebase-app.js`);
+  const I = await import(`https://www.gstatic.com/firebasejs/${IA_VER}/firebase-ai.js`);
+  const app2 = A.getApps().find(a => a.name === "ia") || A.initializeApp(firebaseConfig, "ia");
+  const ai = I.getAI(app2, { backend: new I.GoogleAIBackend() });
+  return I.getGenerativeModel(ai, { model: nombre, generationConfig: { responseMimeType: "application/json", temperature: 0 } });
+}
+const num = v => { if (v == null || v === "") return null; const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[€\s]/g, "").replace(",", ".")); return isFinite(n) ? Math.round(n * 100) / 100 : null; };
+async function leerTicketIA(dataUrl){
+  const est = $("#tkIA");
+  est.className = "ia-est"; est.textContent = "🤖 Leyendo el ticket…";
+  const parte = { inlineData: { data: dataUrl.split(",")[1], mimeType: "image/jpeg" } };
+  let ultimoError = null, txtR = null;
+  for (const nombre of (iaModelo ? [iaModelo] : IA_MODELOS)){
+    try {
+      const m = await modeloIA(nombre);
+      const r = await m.generateContent([IA_PROMPT, parte]);
+      txtR = r.response.text(); iaModelo = nombre; break;
+    } catch(e){
+      ultimoError = e;
+      if (!/not.?found|404|not supported|unsupported|NOT_FOUND/i.test(String(e?.message || e))) break;
+    }
+  }
+  if (txtR == null){
+    const m = String(ultimoError?.message || ultimoError || "");
+    est.className = "ia-est err";
+    est.textContent = /api-not-enabled|not been used|disabled|PERMISSION|403/i.test(m)
+      ? "No se pudo leer: falta activar «AI Logic» en la consola de Firebase. Puedes rellenarlo a mano."
+      : /quota|429|RESOURCE_EXHAUSTED/i.test(m)
+      ? "Se ha llegado al límite gratuito de lecturas por ahora. Prueba en un rato o rellénalo a mano."
+      : "No se pudo leer el ticket. Puedes rellenarlo a mano.";
+    console.warn("IA ticket:", ultimoError);
+    return;
+  }
+  let j;
+  try { j = JSON.parse(txtR.replace(/^```(json)?/i, "").replace(/```$/, "").trim()); }
+  catch { est.className = "ia-est err"; est.textContent = "No entendí bien el ticket. Rellénalo a mano."; return; }
+  const total = num(j.total);
+  if (total != null && !$("#tkTotal").value.trim()) $("#tkTotal").value = String(total).replace(".", ",");
+  if (j.tienda && !$("#tkDonde").value.trim()) $("#tkDonde").value = String(j.tienda).slice(0, 30);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(j.fecha || "") && j.fecha <= hoyISO()) $("#tkFecha").value = j.fecha;
+  const pr = Array.isArray(j.productos) ? j.productos : [];
+  prodTicket = pr.slice(0, 150).map(x => ({ n: String(x.nombre || "").trim().slice(0, 60), c: num(x.cantidad), p: num(x.precio) })).filter(x => x.n);
+  pintarProd();
+  est.className = "ia-est";
+  est.textContent = `✅ Leído: ${prodTicket.length} producto${prodTicket.length === 1 ? "" : "s"}${total != null ? " · total " + eur(total) : ""}. Revísalo antes de guardar.`;
+}
+
+/* ----- Editor de productos del ticket ----- */
+let prodTicket = [];
+function pintarProd(){
+  $("#tkProd").innerHTML = prodTicket.map((x, k) => `<div class="prod" data-k="${k}">
+    <input class="pn" value="${esc(x.n)}" placeholder="Producto" maxlength="60">
+    <input class="pp" value="${x.p != null ? String(x.p).replace(".", ",") : ""}" placeholder="€" inputmode="decimal">
+    <button data-k="${k}" aria-label="Quitar">✕</button></div>`).join("");
+  sumaProd();
+}
+function leerProdInputs(){
+  $("#tkProd").querySelectorAll(".prod").forEach(row => {
+    const k = +row.dataset.k; if (!prodTicket[k]) return;
+    prodTicket[k].n = row.querySelector(".pn").value.trim();
+    prodTicket[k].p = num(row.querySelector(".pp").value);
+  });
+}
+function sumaProd(){
+  const el = $("#tkSuma");
+  if (!prodTicket.length){ el.textContent = ""; return; }
+  const suma = prodTicket.reduce((a, x) => a + (x.p || 0), 0);
+  const tot = leerPrecio($("#tkTotal").value);
+  const dif = tot != null ? Math.abs(tot - suma) : 0;
+  el.className = "suma" + (tot != null && dif > 0.05 ? " mal" : "");
+  el.textContent = `Suma de productos: ${eur(suma)}` + (tot != null && dif > 0.05 ? ` · no cuadra con el total (${eur(tot)}), puede haber descuentos o algo mal leído` : "");
+}
+$("#tkProd").addEventListener("input", () => { leerProdInputs(); sumaProd(); });
+$("#tkTotal").addEventListener("input", sumaProd);
+$("#tkProd").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  leerProdInputs(); prodTicket.splice(+b.dataset.k, 1); pintarProd();
+});
+$("#tkAddProd").onclick = () => { leerProdInputs(); prodTicket.push({ n: "", c: null, p: null }); pintarProd();
+  const ins = $("#tkProd").querySelectorAll(".pn"); ins[ins.length - 1]?.focus(); };
+async function guardarFoto(id, data){
+  await setDoc(doc(db, "familias", familia.id, "fotos", id), { data, creadoPor: user.uid, creado: serverTimestamp() });
+  await updateDoc(doc(db, "familias", familia.id, "items", id), { foto: true });
+}
+$("#fotoTarde").onchange = async () => {
+  const f = $("#fotoTarde").files[0]; if (!f || !fotoPara) return;
+  try { toast("Guardando foto…"); await guardarFoto(fotoPara, await leerImagen(f)); toast("Foto guardada 📷"); }
+  catch(e){ toast(e.message?.includes("permission") || String(e.code).includes("permission") ? "Falta actualizar las reglas de Firebase para las fotos." : errTxt(e)); }
+  fotoPara = null;
+};
+async function verTicket(id){
+  const t = tickets.find(x => x.id === id) || {};
+  $("#sfTit").textContent = "🧾 " + (t.donde || "Ticket") + " · " + eur(t.total);
+  const pr = t.productos || [];
+  $("#sfProd").innerHTML = pr.length ? `<div class="box" style="margin-top:8px">${pr.map(x => `<div class="linea">
+      <div class="t">${esc(x.n)}${x.c && x.c !== 1 ? ` <small style="display:inline">×${esc(x.c)}</small>` : ""}</div>
+      <div class="v">${x.p != null ? eur(x.p) : ""}</div></div>`).join("")}</div>` : "";
+  $("#sfImg").classList.add("hide");
+  $("#sFoto").classList.remove("hide");
+  if (!t.foto){ $("#sfCargando").classList.add("hide"); return; }
+  $("#sfCargando").textContent = "Cargando foto…"; $("#sfCargando").classList.remove("hide");
+  try {
+    const sn = await getDoc(doc(db, "familias", familia.id, "fotos", id));
+    if (!sn.exists()) { $("#sfCargando").textContent = "No se encuentra la foto."; return; }
+    $("#sfImg").src = sn.data().data; $("#sfImg").classList.remove("hide"); $("#sfCargando").classList.add("hide");
+  } catch(e){ $("#sfCargando").textContent = "No se pudo cargar la foto."; }
+}
 function abrirTicket(pre){
   const miembros = familia.miembros || [];
   const opt = (v, t, selv) => `<option value="${esc(v)}"${v === selv ? " selected" : ""}>${esc(t)}</option>`;
@@ -732,6 +931,8 @@ function abrirTicket(pre){
   $("#dlDonde").innerHTML = [...new Set([...usados, ...DONDE_BASE])].map(d => `<option value="${esc(d)}">`).join("");
   $("#tkTotal").value = ""; $("#tkDonde").value = pre.donde && pre.donde !== "Otro" ? pre.donde : "";
   $("#tkFecha").value = hoyISO(); $("#tkNota").value = "";
+  $("#tkFoto").value = ""; fotoTicket = null; $("#tkPrev").classList.add("hide");
+  $("#tkIA").className = "ia-est hide"; prodTicket = []; pintarProd();
   $("#sTicket").classList.remove("hide");
   setTimeout(() => $("#tkTotal").focus(), 150);
 }
@@ -741,16 +942,24 @@ $("#tkOk").onclick = async () => {
   const pagoPor = $("#tkPago").value, para = $("#tkPara").value;
   const donde = $("#tkDonde").value.trim();
   $("#sTicket").classList.add("hide");
+  const foto = fotoTicket; fotoTicket = null;
+  leerProdInputs();
+  const productos = prodTicket.filter(x => x.n).map(x => { const o = { n: x.n }; if (x.p != null) o.p = x.p; if (x.c != null) o.c = x.c; return o; });
   try {
-    await addDoc(collection(db, "familias", familia.id, "items"), {
+    const nuevo = await addDoc(collection(db, "familias", familia.id, "items"), {
       tipo: "ticket", total,
       donde: donde ? donde.charAt(0).toUpperCase() + donde.slice(1) : "",
       pagoPor, pagoPorNombre: nombreDe(pagoPor),
       para, paraNombre: para === "familia" ? "Toda la familia" : nombreDe(para),
       fecha: $("#tkFecha").value || hoyISO(),
       nota: $("#tkNota").value.trim(),
+      ...(productos.length ? { productos } : {}),
       creadoPor: user.uid, creado: serverTimestamp()
     });
+    if (foto){
+      try { toast("Guardando foto…"); await guardarFoto(nuevo.id, foto); }
+      catch(e){ toast("Ticket guardado, pero la foto no: falta actualizar las reglas de Firebase.", 5000); return; }
+    }
     toast("Ticket guardado 🧾");
   } catch(e){ toast(errTxt(e)); }
 };
