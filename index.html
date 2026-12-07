@@ -826,14 +826,26 @@ async function leerTicketIA(dataUrl){
   est.className = "ia-est"; est.textContent = "🤖 Leyendo el ticket…";
   const parte = { inlineData: { data: dataUrl.split(",")[1], mimeType: "image/jpeg" } };
   let ultimoError = null, txtR = null;
-  for (const nombre of (iaModelo ? [iaModelo] : IA_MODELOS)){
-    try {
-      const m = await modeloIA(nombre);
-      const r = await m.generateContent([IA_PROMPT, parte]);
-      txtR = r.response.text(); iaModelo = nombre; break;
-    } catch(e){
-      ultimoError = e;
-      if (!/not.?found|404|not supported|unsupported|NOT_FOUND/i.test(String(e?.message || e))) break;
+  const lista = iaModelo ? [iaModelo, ...IA_MODELOS.filter(x => x !== iaModelo)] : IA_MODELOS;
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  fuera:
+  for (const nombre of lista){
+    for (let intento = 0; intento < 2; intento++){
+      try {
+        const m = await modeloIA(nombre);
+        const r = await m.generateContent([IA_PROMPT, parte]);
+        txtR = r.response.text(); iaModelo = nombre; break fuera;
+      } catch(e){
+        ultimoError = e;
+        const msg = String(e?.message || e);
+        if (/not.?found|404|not supported|unsupported|NOT_FOUND/i.test(msg)) continue fuera;      // modelo no disponible: siguiente
+        if (/overloaded|\[503|UNAVAILABLE|\[500|INTERNAL/i.test(msg)){                         // saturado: reintenta
+          est.textContent = `🤖 Google está saturado, probando de nuevo…`;
+          await espera(2000); continue;
+        }
+        if (/\[429|quota|RESOURCE_EXHAUSTED/i.test(msg)) continue fuera;                          // cupo de ese modelo: siguiente
+        break fuera;                                                                             // otro error: parar
+      }
     }
   }
   if (txtR == null){
@@ -841,6 +853,8 @@ async function leerTicketIA(dataUrl){
     est.className = "ia-est err";
     est.textContent = /api-not-enabled|not been used|disabled|PERMISSION|403/i.test(m)
       ? "No se pudo leer: falta activar «AI Logic» en la consola de Firebase. Puedes rellenarlo a mano."
+      : /overloaded|503|UNAVAILABLE/i.test(m)
+      ? "Los servidores gratuitos de Google están saturados ahora mismo. Vuelve a elegir la foto en un rato o rellénalo a mano."
       : /quota|429|RESOURCE_EXHAUSTED/i.test(m)
       ? "Se ha llegado al límite gratuito de lecturas por ahora. Prueba en un rato o rellénalo a mano."
       : "No se pudo leer el ticket. Puedes rellenarlo a mano.";
