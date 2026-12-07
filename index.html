@@ -804,7 +804,7 @@ $("#tkFoto").onchange = async () => {
 
 /* ----- Lectura del ticket con Gemini (Firebase AI Logic) ----- */
 const IA_VER = "13.4.0";
-const IA_MODELOS = ["gemini-flash-latest", "gemini-4-hydrogen", "gemini-2.5-flash"];
+const IA_MODELOS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"];
 const IA_PROMPT = `Eres un lector de tickets de compra de España. Lee la foto y responde SOLO con JSON con esta forma:
 {"tienda": texto o null, "fecha": "AAAA-MM-DD" o null, "total": número o null,
  "productos": [{"nombre": texto, "cantidad": número o null, "precio": número}]}
