@@ -621,6 +621,7 @@ function card(i){
      <button class="a-done" data-a="done" data-id="${i.id}">✅ Entregado</button>`;
   if (i.estado === "entregado") acts =
     `<button class="a-price" data-a="price" data-id="${i.id}">💶 ${i.precio != null ? "Cambiar precio" : "Poner precio"}</button>
+     <button class="a-price" data-a="ent" data-id="${i.id}">${i.enTicket ? "🧾 Va en un ticket ✓" : "🧾 ¿Va en un ticket?"}</button>
      <button class="a-del" data-a="arch" data-id="${i.id}" aria-label="Quitar">🗑</button>`;
   if (yoPido && i.estado !== "entregado") acts += `<button class="a-del" data-a="del" data-id="${i.id}" aria-label="Borrar">🗑</button>`;
 
@@ -699,6 +700,7 @@ function pintarGastos(){
       <button data-a="mes" data-d="1" aria-label="Mes siguiente" ${esActual ? "style='visibility:hidden'" : ""}>›</button>
     </div>
     ${bloqueTickets}
+    ${resumenMes(tkMes, delMes.filter(i => !i.enTicket))}
     <div class="total" style="margin-top:14px"><small>Encargos con precio</small><div class="eur">${eur(total)}</div>
       <small>${conPrecio.length} compra${conPrecio.length === 1 ? "" : "s"} con precio</small></div>
     ${conPrecio.length ? `
@@ -712,11 +714,88 @@ function pintarGastos(){
     ${sinPrecio ? `<div class="nota">${sinPrecio} entrega${sinPrecio === 1 ? "" : "s"} sin precio este mes.</div>` : ""}`;
 }
 
+/* ---------- Resumen del mes: tiendas, categorías y tipos ---------- */
+const fmtCant = n => (Math.round(n * 100) / 100).toLocaleString("es-ES");
+function resumenMes(tkMes, encMes = []){
+  if (!tkMes.length && !encMes.length) return "";
+  const porTienda = {}, porCat = {}, porTipo = {};
+  let sinTipo = 0;
+  const sumarTipo = (tipo, g, c, e) => {
+    g = g || "Otros"; porCat[g] = (porCat[g] || 0) + e;
+    const k = tipo.charAt(0).toUpperCase() + tipo.slice(1).toLowerCase();
+    (porTipo[k] ??= { c: 0, e: 0, g }); porTipo[k].c += c; porTipo[k].e += e;
+  };
+  encMes.forEach(i => {
+    const tienda = (i.donde || "Otro").trim();
+    (porTienda[tienda] ??= { e: 0, n: 0, en: 0 }); porTienda[tienda].e += i.precio || 0; porTienda[tienda].en++;
+    if (!i.tp){ sinTipo++; return; }
+    sumarTipo(i.tp, i.cat, 1, i.precio || 0);
+  });
+  tkMes.forEach(t => {
+    const tienda = (t.donde || "Sin tienda").trim();
+    (porTienda[tienda] ??= { e: 0, n: 0, en: 0 }); porTienda[tienda].e += t.total || 0; porTienda[tienda].n++;
+    (t.productos || []).forEach(pr => {
+      if (!pr.t){ sinTipo++; return; }
+      sumarTipo(pr.t, pr.g, pr.c || 1, pr.p || 0);
+    });
+  });
+  const tiendas = Object.entries(porTienda).sort((a, b) => b[1].e - a[1].e);
+  const cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
+  const tipos = Object.entries(porTipo).sort((a, b) => b[1].e - a[1].e);
+  const fila = (t, sub, v) => `<div class="linea"><div class="t">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="v">${v}</div></div>`;
+  return `<div class="box"><h4>📊 Resumen del mes</h4>
+    <div style="font-weight:700;margin:6px 0 2px">🏪 Por supermercado o tienda</div>
+    ${tiendas.map(([k, v]) => fila(k, [v.n ? v.n + " ticket" + (v.n === 1 ? "" : "s") : "", v.en ? v.en + " encargo" + (v.en === 1 ? "" : "s") + " sin ticket" : ""].filter(Boolean).join(" · "), eur(v.e))).join("")}
+    ${cats.length ? `<div style="font-weight:700;margin:14px 0 2px">🗂 Por categoría</div>${cats.map(([k, v]) => fila(k, "", eur(v))).join("")}` : ""}
+    ${tipos.length ? `<details style="margin-top:12px"><summary style="font-weight:700;color:var(--txt);text-transform:none;letter-spacing:0;font-size:1rem">🥛 Por tipo de producto (${tipos.length})</summary>
+      ${tipos.map(([k, v]) => fila(k, "Cantidad: " + fmtCant(v.c) + " · " + v.g, eur(v.e))).join("")}</details>` : ""}
+    ${encMes.length ? `<div class="nota" style="text-align:left">Incluye ${encMes.length} encargo${encMes.length === 1 ? "" : "s"} entregado${encMes.length === 1 ? "" : "s"} que no va${encMes.length === 1 ? "" : "n"} en ningún ticket.</div>` : ""}
+    ${sinTipo ? `<button class="btn sec" data-a="clasificar" style="margin-top:12px">🤖 Clasificar ${sinTipo} producto${sinTipo === 1 ? "" : "s"} sin tipo</button>` : ""}
+  </div>`;
+}
+// Clasifica con Gemini los productos del mes que aún no tienen tipo (solo texto, sin fotos)
+async function clasificarMes(){
+  const y = mesVista.getFullYear(), m = mesVista.getMonth();
+  const mesKey = y + "-" + String(m + 1).padStart(2, "0");
+  const tks = tickets.filter(t => (t.fecha || "").startsWith(mesKey) && (t.productos || []).some(pr => !pr.t));
+  const encs = items.filter(i => i.estado === "entregado" && !i.enTicket && !i.tp && i.entregadoEn?.toDate
+    && i.entregadoEn.toDate().getFullYear() === y && i.entregadoEn.toDate().getMonth() === m);
+  const nombres = [...new Set([...tks.flatMap(t => t.productos.filter(pr => !pr.t).map(pr => pr.n)), ...encs.map(i => i.que)])];
+  if (!nombres.length) return;
+  toast("🤖 Clasificando " + nombres.length + " productos…", 6000);
+  const prompt = `Clasifica estos productos de supermercado de España. Responde SOLO con JSON: un objeto cuyas claves son los nombres EXACTOS que te doy y cuyo valor es {"tipo": producto genérico corto en singular (ej. "Leche", "Yogur", "Huevos", "Pan", "Detergente"), "categoria": una de: ${CATEGORIAS.join(", ")}}.
+Productos:
+${nombres.map(n => "- " + n).join("\n")}`;
+  const { txt, err } = await iaPedir([prompt], t => toast(t, 4000));
+  if (txt == null) return toast(iaMensajeError(err).split(" · ")[0], 6000);
+  let mapa;
+  try { mapa = leerJSON(txt); } catch { return toast("No entendí la respuesta. Prueba otra vez."); }
+  try {
+    const bt = writeBatch(db); let cambios = 0;
+    tks.forEach(t => {
+      const nuevos = t.productos.map(pr => {
+        if (pr.t || !mapa[pr.n]?.tipo) return pr;
+        cambios++;
+        return { ...pr, t: String(mapa[pr.n].tipo).slice(0, 30), g: CATEGORIAS.includes(mapa[pr.n].categoria) ? mapa[pr.n].categoria : "Otros" };
+      });
+      bt.update(doc(db, "familias", familia.id, "items", t.id), { productos: nuevos });
+    });
+    encs.forEach(i => {
+      const x = mapa[i.que]; if (!x?.tipo) return;
+      cambios++;
+      bt.update(doc(db, "familias", familia.id, "items", i.id), { tp: String(x.tipo).slice(0, 30), cat: CATEGORIAS.includes(x.categoria) ? x.categoria : "Otros" });
+    });
+    await bt.commit();
+    toast(`✅ ${cambios} productos clasificados`);
+  } catch(e){ toast(errTxt(e)); }
+}
+
 /* ---------- Acciones sobre encargos ---------- */
 $("#lista").onclick = async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   if (b.dataset.a === "mes"){ mesVista.setMonth(mesVista.getMonth() + Number(b.dataset.d)); return pintar(); }
   if (b.dataset.a === "tnuevo") return abrirTicket({});
+  if (b.dataset.a === "clasificar"){ b.disabled = true; await clasificarMes(); b.disabled = false; return; }
   if (b.dataset.a === "tver") return verTicket(b.dataset.id);
   if (b.dataset.a === "tfoto"){ fotoPara = b.dataset.id; $("#fotoTarde").value = ""; $("#fotoTarde").click(); return; }
   if (b.dataset.a === "tdel"){
@@ -755,7 +834,7 @@ $("#lista").onclick = async e => {
       const p = await pedirPrecio(it, "¿Cuánto ha costado?", true);
       if (p === undefined) return;
       const abrir = quiereTicket;
-      await updateDoc(ref, { estado: "entregado", entregadoEn: serverTimestamp(), precio: p === null ? deleteField() : p });
+      await updateDoc(ref, { estado: "entregado", entregadoEn: serverTimestamp(), precio: p === null ? deleteField() : p, ...(abrir ? { enTicket: true } : {}) });
       toast("¡Entregado! ✅");
       if (abrir) abrirTicket({ donde: it.donde, para: it.pedidoPor });
     }
@@ -765,6 +844,10 @@ $("#lista").onclick = async e => {
       await updateDoc(ref, { precio: p === null ? deleteField() : p });
     }
     if (b.dataset.a === "arch") await updateDoc(ref, { archivado: true });
+    if (b.dataset.a === "ent"){
+      await updateDoc(ref, { enTicket: !it.enTicket });
+      toast(it.enTicket ? "Contará en el resumen como encargo" : "No se contará dos veces: va en un ticket");
+    }
     if (b.dataset.a === "del" && confirm("¿Borrar este encargo?")) await deleteDoc(ref);
   } catch(err){ toast(errTxt(err)); }
 };
@@ -804,13 +887,16 @@ $("#tkFoto").onchange = async () => {
 
 /* ----- Lectura del ticket con Gemini (Firebase AI Logic) ----- */
 const IA_VER = "13.4.0";
+const CATEGORIAS = ["Lácteos", "Panadería y bollería", "Carne y pescado", "Fruta y verdura", "Despensa", "Congelados", "Bebidas", "Dulces y snacks", "Limpieza", "Higiene y bebé", "Hogar", "Otros"];
 const IA_MODELOS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"];
 const IA_PROMPT = `Eres un lector de tickets de compra de España. Lee la foto y responde SOLO con JSON con esta forma:
 {"tienda": texto o null, "fecha": "AAAA-MM-DD" o null, "total": número o null,
- "productos": [{"nombre": texto, "cantidad": número o null, "precio": número}]}
+ "productos": [{"nombre": texto, "cantidad": número o null, "precio": número, "tipo": texto, "categoria": texto}]}
 - "precio" es el importe final de esa línea (ya multiplicado por la cantidad).
 - Usa punto como separador decimal. No incluyas subtotales, IVA, cambio, ni formas de pago como productos.
 - Escribe los nombres de producto de forma legible (por ejemplo "Leche entera 1L").
+- "tipo": el producto genérico, corto y en singular, para poder sumar (ej. "Leche", "Yogur", "Huevos", "Pan", "Plátano", "Detergente", "Papel higiénico").
+- "categoria": una de estas exactamente: ${CATEGORIAS.join(", ")}.
 - Si no puedes leer algo, pon null. No inventes nada.`;
 let iaModelo = null;
 async function modeloIA(nombre){
@@ -821,10 +907,8 @@ async function modeloIA(nombre){
   return I.getGenerativeModel(ai, { model: nombre, generationConfig: { responseMimeType: "application/json", temperature: 0 } });
 }
 const num = v => { if (v == null || v === "") return null; const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[€\s]/g, "").replace(",", ".")); return isFinite(n) ? Math.round(n * 100) / 100 : null; };
-async function leerTicketIA(dataUrl){
-  const est = $("#tkIA");
-  est.className = "ia-est"; est.textContent = "🤖 Leyendo el ticket…";
-  const parte = { inlineData: { data: dataUrl.split(",")[1], mimeType: "image/jpeg" } };
+// Pide algo a Gemini probando modelos y reintentando si está saturado. Devuelve { txt, err }.
+async function iaPedir(partes, avisar){
   let ultimoError = null, txtR = null;
   const lista = iaModelo ? [iaModelo, ...IA_MODELOS.filter(x => x !== iaModelo)] : IA_MODELOS;
   const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -833,14 +917,14 @@ async function leerTicketIA(dataUrl){
     for (let intento = 0; intento < 2; intento++){
       try {
         const m = await modeloIA(nombre);
-        const r = await m.generateContent([IA_PROMPT, parte]);
+        const r = await m.generateContent(partes);
         txtR = r.response.text(); iaModelo = nombre; break fuera;
       } catch(e){
         ultimoError = e;
         const msg = String(e?.message || e);
         if (/not.?found|404|not supported|unsupported|NOT_FOUND/i.test(msg)) continue fuera;      // modelo no disponible: siguiente
         if (/overloaded|\[503|UNAVAILABLE|\[500|INTERNAL/i.test(msg)){                         // saturado: reintenta
-          est.textContent = `🤖 Google está saturado, probando de nuevo…`;
+          avisar && avisar(`🤖 Google está saturado, probando de nuevo…`);
           await espera(2000); continue;
         }
         if (/\[429|quota|RESOURCE_EXHAUSTED/i.test(msg)) continue fuera;                          // cupo de ese modelo: siguiente
@@ -848,29 +932,39 @@ async function leerTicketIA(dataUrl){
       }
     }
   }
-  if (txtR == null){
-    const m = String(ultimoError?.message || ultimoError || "");
-    est.className = "ia-est err";
-    est.textContent = /api-not-enabled|not been used|disabled|PERMISSION|403/i.test(m)
+  return { txt: txtR, err: ultimoError };
+}
+function iaMensajeError(e){
+  const m = String(e?.message || e || "");
+  return (/api-not-enabled|not been used|disabled|PERMISSION|403/i.test(m)
       ? "No se pudo leer: falta activar «AI Logic» en la consola de Firebase. Puedes rellenarlo a mano."
       : /overloaded|503|UNAVAILABLE/i.test(m)
       ? "Los servidores gratuitos de Google están saturados ahora mismo. Vuelve a elegir la foto en un rato o rellénalo a mano."
       : /quota|429|RESOURCE_EXHAUSTED/i.test(m)
       ? "Se ha llegado al límite gratuito de lecturas por ahora. Prueba en un rato o rellénalo a mano."
-      : "No se pudo leer el ticket. Puedes rellenarlo a mano.";
-    est.textContent += " · Detalle: " + (m || "sin respuesta").slice(0, 220);
-    console.warn("IA ticket:", ultimoError);
+      : "No se pudo leer el ticket. Puedes rellenarlo a mano.") + " · Detalle: " + (m || "sin respuesta").slice(0, 220);
+}
+const leerJSON = t => JSON.parse(String(t).replace(/^```(json)?/i, "").replace(/```$/, "").trim());
+async function leerTicketIA(dataUrl){
+  const est = $("#tkIA");
+  est.className = "ia-est"; est.textContent = "🤖 Leyendo el ticket…";
+  const parte = { inlineData: { data: dataUrl.split(",")[1], mimeType: "image/jpeg" } };
+  const { txt: txtR, err } = await iaPedir([IA_PROMPT, parte], t => { est.textContent = t; });
+  if (txtR == null){
+    est.className = "ia-est err"; est.textContent = iaMensajeError(err);
+    console.warn("IA ticket:", err);
     return;
   }
   let j;
-  try { j = JSON.parse(txtR.replace(/^```(json)?/i, "").replace(/```$/, "").trim()); }
+  try { j = leerJSON(txtR); }
   catch { est.className = "ia-est err"; est.textContent = "No entendí bien el ticket. Rellénalo a mano."; return; }
   const total = num(j.total);
   if (total != null && !$("#tkTotal").value.trim()) $("#tkTotal").value = String(total).replace(".", ",");
   if (j.tienda && !$("#tkDonde").value.trim()) $("#tkDonde").value = String(j.tienda).slice(0, 30);
   if (/^\d{4}-\d{2}-\d{2}$/.test(j.fecha || "") && j.fecha <= hoyISO()) $("#tkFecha").value = j.fecha;
   const pr = Array.isArray(j.productos) ? j.productos : [];
-  prodTicket = pr.slice(0, 150).map(x => ({ n: String(x.nombre || "").trim().slice(0, 60), c: num(x.cantidad), p: num(x.precio) })).filter(x => x.n);
+  prodTicket = pr.slice(0, 150).map(x => ({ n: String(x.nombre || "").trim().slice(0, 60), c: num(x.cantidad), p: num(x.precio),
+    t: x.tipo ? String(x.tipo).trim().slice(0, 30) : null, g: CATEGORIAS.includes(x.categoria) ? x.categoria : (x.tipo ? "Otros" : null) })).filter(x => x.n);
   pintarProd();
   est.className = "ia-est";
   est.textContent = `✅ Leído: ${prodTicket.length} producto${prodTicket.length === 1 ? "" : "s"}${total != null ? " · total " + eur(total) : ""}. Revísalo antes de guardar.`;
@@ -888,7 +982,9 @@ function pintarProd(){
 function leerProdInputs(){
   $("#tkProd").querySelectorAll(".prod").forEach(row => {
     const k = +row.dataset.k; if (!prodTicket[k]) return;
-    prodTicket[k].n = row.querySelector(".pn").value.trim();
+    const nuevoN = row.querySelector(".pn").value.trim();
+    if (nuevoN !== prodTicket[k].n){ prodTicket[k].t = null; prodTicket[k].g = null; } // si cambias el nombre, se vuelve a clasificar
+    prodTicket[k].n = nuevoN;
     prodTicket[k].p = num(row.querySelector(".pp").value);
   });
 }
@@ -959,7 +1055,7 @@ $("#tkOk").onclick = async () => {
   $("#sTicket").classList.add("hide");
   const foto = fotoTicket; fotoTicket = null;
   leerProdInputs();
-  const productos = prodTicket.filter(x => x.n).map(x => { const o = { n: x.n }; if (x.p != null) o.p = x.p; if (x.c != null) o.c = x.c; return o; });
+  const productos = prodTicket.filter(x => x.n).map(x => { const o = { n: x.n }; if (x.p != null) o.p = x.p; if (x.c != null) o.c = x.c; if (x.t) o.t = x.t; if (x.g) o.g = x.g; return o; });
   try {
     const nuevo = await addDoc(collection(db, "familias", familia.id, "items"), {
       tipo: "ticket", total,
