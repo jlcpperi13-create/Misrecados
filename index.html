@@ -1,546 +1,1192 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111418">
-<title>Aviso de concello</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>MisRecados</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#111418;--ink:#f4f6f8;--muted:#9aa4ae;--in:#1f9d55;--out:#e8251a;--card:#1b2026}
-*{box-sizing:border-box}
-html,body{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-#estado{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:background .4s}
-#estado.dentro{background:var(--in)}#estado.fuera{background:var(--out)}
-#zona{font-size:clamp(40px,12vw,80px);font-weight:800;line-height:1.05}
-#tarifa{font-size:clamp(26px,7vw,44px);font-weight:700;margin-top:12px}
-#concello{font-size:24px;margin-top:16px;opacity:.95}
-#info{font-size:16px;margin-top:10px;opacity:.85}
-.bar{overflow:hidden;padding:16px 16px 56px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:var(--card);padding-bottom:max(56px,env(safe-area-inset-bottom))}
-#btn{width:100%}
-button{font:inherit;font-size:22px;font-weight:700;min-height:60px;border:0;border-radius:14px;cursor:pointer}
-#btn{background:#f4f6f8;color:#111418}
-#btn.on{background:#3a4149;color:#fff}
-.fila{display:flex;gap:8px;align-items:center}
-.fila input{flex:1;min-width:0;width:100%;font-size:18px;padding:12px;border-radius:10px;border:1px solid #3a4149;background:#111418;color:var(--ink)}
-.fila button{flex:none;font-size:16px;min-height:48px;padding:0 14px;background:#3a4149;color:#fff}
-label.chk{display:flex;gap:10px;align-items:center;font-size:18px}
-label.chk input{width:26px;height:26px}
-#log{font-size:16px;color:var(--muted);max-height:30vh;overflow:auto}
-#log div{padding:6px 0;border-top:1px solid #2a3038}
-#log b{color:var(--ink)}
-[hidden]{display:none!important}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;background:var(--card)}
-.tabs button{min-height:52px;font-size:20px;background:#262c33;color:var(--muted)}
-.tabs button.act{background:#f4f6f8;color:#111418}
-#vAviso{flex:1;display:flex;flex-direction:column}
-.pres{padding:16px 16px 90px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.pres h2{margin:4px 0;font-size:28px}
-.pres label.t{font-size:16px;color:var(--muted);margin-top:6px}
-.campo{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:10px;border:1px solid #3a4149;background:#111418;color:var(--ink)}
-.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.dos label{font-size:16px;color:var(--muted);display:grid;gap:4px}
-.sec{background:#3a4149;color:#fff;font-size:18px;min-height:52px}
-.res button{display:block;width:100%;text-align:left;font-size:16px;font-weight:500;min-height:48px;background:#262c33;color:#fff;margin-top:6px;padding:8px 12px}
-.elegido{font-size:16px;color:#7ee2a8}
-#calc{background:#f4f6f8;color:#111418}
-.pinfo{font-size:16px;color:var(--muted)}
-.desg{font-size:17px}
-.desg div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #2a3038}
-.desg span:last-child{white-space:nowrap}
-.desg .tot{font-size:30px;font-weight:800;border-top:2px solid var(--ink)}
-.grande{font-size:30px;font-weight:800}
-.ajustes{margin-top:18px;border-top:1px solid #2a3038;padding-top:10px}
-.ajustes summary{font-size:22px;font-weight:700;min-height:52px;display:flex;align-items:center;cursor:pointer}
-.ajustes h3{font-size:18px;margin:16px 0 6px;color:#7ee2a8}
-.aj{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #2a3038;font-size:17px}
-.aj input{width:110px;flex:none;font-size:18px;padding:10px;border-radius:10px;border:1px solid #3a4149;background:#111418;color:var(--ink);text-align:right}
-#wa{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:14px;background:#1f9d55;color:#fff;font-size:22px;font-weight:700;text-decoration:none}
+  :root{
+    --bg:#f4f6f5; --card:#fff; --txt:#1c2422; --sub:#62706c; --line:#e2e7e5;
+    --pri:#0f766e; --pri2:#115e59; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+    --r:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .hide{display:none!important}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+  input,select,textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--txt)}
+  label{display:block;font-size:.85rem;color:var(--sub);margin:12px 0 4px}
+  .btn{background:var(--pri);color:#fff;padding:12px 16px;font-weight:600;width:100%}
+  .btn:active{background:var(--pri2)}
+  .btn.sec{background:#e6f0ee;color:var(--pri2)}
+  .btn.ghost{background:transparent;color:var(--sub);font-weight:500}
+  .center{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    padding:24px;max-width:420px;margin:0 auto}
+  .center h1{margin:0 0 4px;color:var(--pri);font-size:2rem}
+  .center p.sub{margin:0 0 24px;color:var(--sub)}
+  .stack>*+*{margin-top:10px}
+  .sep{text-align:center;color:var(--sub);font-size:.85rem;margin:18px 0}
+  .err{color:var(--bad);font-size:.9rem;min-height:1.2em;margin-top:8px}
+
+  /* App */
+  header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;
+    padding:calc(env(safe-area-inset-top) + 12px) 16px 0}
+  .hrow{display:flex;align-items:center;gap:8px}
+  .hrow h2{margin:0;font-size:1.15rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{background:rgba(255,255,255,.15);color:#fff;padding:8px 12px;font-size:.9rem}
+  .tabs{display:flex;margin-top:10px}
+  .tab{flex:1;background:none;color:rgba(255,255,255,.75);padding:10px 2px;border-radius:0;
+    border-bottom:3px solid transparent;font-weight:600;font-size:.86rem;white-space:nowrap}
+  .tab.on{color:#fff;border-color:#fff}
+  .tab .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:10px;
+    background:rgba(255,255,255,.25);font-size:.75rem}
+  main{padding:12px 12px 110px;max-width:640px;margin:0 auto}
+  .grp{margin:16px 4px 6px;font-size:.8rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.04em;color:var(--sub)}
+  .item{background:var(--card);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;
+    box-shadow:0 1px 2px rgba(0,0,0,.05);border-left:5px solid var(--c,#999)}
+  .item .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;
+    padding:2px 9px;border-radius:20px;color:#fff;background:var(--c,#999)}
+  .urg{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:20px}
+  .urg.hoy{background:#fef3c7;color:#92400e}
+  .urg.urgente{background:#fee2e2;color:#991b1b}
+  .item .que{font-size:1.05rem;font-weight:600;margin:6px 0 2px}
+  .item .det{color:var(--sub);font-size:.92rem;white-space:pre-wrap}
+  .item .est{font-size:.82rem;color:var(--sub);margin-top:6px}
+  .item .est b{color:var(--txt)}
+  .acts{display:flex;gap:8px;margin-top:10px}
+  .acts button{flex:1;padding:9px 6px;font-size:.9rem;font-weight:600}
+  .a-take{background:#e6f0ee;color:var(--pri2)}
+  .a-done{background:var(--ok);color:#fff}
+  .a-drop{background:#f1f3f2;color:var(--sub)}
+  .a-del{background:#fdecec;color:var(--bad);flex:0 0 auto!important;padding:9px 12px!important}
+  .item.entregado{opacity:.85}
+  .a-price{background:#fff7e6;color:#92400e}
+  .precio{display:inline-block;font-weight:700;color:#065f46;background:#dcfce7;
+    padding:2px 9px;border-radius:20px;font-size:.85rem;margin-left:auto}
+  .limpiar{display:flex;justify-content:flex-end;margin:4px 2px 10px}
+  .limpiar button{background:#fdecec;color:var(--bad);padding:8px 12px;font-size:.88rem;font-weight:600}
+  .mes{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}
+  .mes button{background:#fff;color:var(--pri);width:44px;height:40px;font-size:1.3rem;
+    box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .mes b{font-size:1.05rem;text-transform:capitalize}
+  .total{background:var(--pri);color:#fff;border-radius:var(--r);padding:16px;text-align:center}
+  .total .eur{font-size:2rem;font-weight:800}
+  .total small{opacity:.85}
+  .box{background:#fff;border-radius:var(--r);padding:12px 14px;margin-top:10px;
+    box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .box h4{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--sub)}
+  .linea{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .linea:last-child{border-bottom:0}
+  .linea .t{flex:1;min-width:0}
+  .linea .t small{display:block;color:var(--sub);font-size:.8rem}
+  .linea .v{font-weight:700;white-space:nowrap}
+  .nota{color:var(--sub);font-size:.85rem;text-align:center;margin-top:10px}
+  .big-input{font-size:1.6rem;text-align:center;font-weight:700}
+  .total.ticket{background:#7c2d12}
+  .btn-ticket{display:block;width:100%;margin:12px 0 0;padding:14px;font-weight:700;font-size:1.05rem;
+    background:#ffedd5;color:#7c2d12;border-radius:var(--r)}
+  .linea .x{background:transparent;color:var(--sub);font-size:1.1rem;padding:6px 8px}
+  .foto-prev{display:block;max-width:100%;max-height:220px;margin:10px auto 0;border-radius:10px;border:1px solid var(--line)}
+  .foto-grande{display:block;width:100%;height:auto;border-radius:10px;margin-top:10px}
+  .linea .f{background:#ffedd5;color:#7c2d12;font-size:1rem;padding:6px 8px;border-radius:8px}
+  .ia-est{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#eef6ff;color:#1e3a8a;font-size:.92rem}
+  .ia-est.err{background:#fdecec;color:var(--bad)}
+  .prod{display:flex;gap:6px;align-items:center;margin-top:6px}
+  .prod .pn{flex:1;min-width:0;padding:9px}
+  .prod .pp{width:84px;flex:none;padding:9px;text-align:right}
+  .prod button{background:transparent;color:var(--sub);padding:6px;font-size:1.05rem}
+  .suma{font-size:.88rem;color:var(--sub);margin-top:8px}
+  .suma.mal{color:var(--warn);font-weight:600}
+  details.box summary{cursor:pointer;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);font-weight:700;padding:4px 0}
+  .chk-t{display:flex;gap:10px;align-items:center;margin:14px 0 0;color:var(--txt);font-size:.95rem}
+  .chk-t input{width:22px;height:22px;flex:none}
+  .empty{text-align:center;color:var(--sub);padding:48px 16px}
+  .empty div{font-size:2.5rem}
+  .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;
+    width:60px;height:60px;border-radius:50%;background:var(--pri);color:#fff;font-size:2rem;
+    box-shadow:0 4px 14px rgba(15,118,110,.4)}
+
+  /* Sheet */
+  .back{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:flex;align-items:flex-end}
+  .sheet{background:#fff;width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .sheet h3{margin:0 0 4px}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;padding:10px 4px;background:#f1f3f2;color:var(--sub);font-weight:600;font-size:.9rem}
+  .seg button.on{background:var(--pri);color:#fff}
+  .seg button.on[data-v=hoy]{background:var(--warn)}
+  .seg button.on[data-v=urgente]{background:var(--bad)}
+  .row2{display:flex;gap:10px;margin-top:18px}
+  .members{list-style:none;padding:0;margin:8px 0}
+  .members li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex:0 0 auto}
+  .members .mn{flex:1;min-width:0}
+  .members small{color:var(--sub)}
+  .members li.sub-h{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--sub);border:0;padding:14px 0 2px}
+  .mb{padding:6px 9px;font-size:.8rem;font-weight:600;background:#f1f3f2;color:var(--sub);white-space:nowrap}
+  .mb.quitar{background:#fdecec;color:var(--bad)}
+  .mb.activar,.mb.readmitir{background:#e6f0ee;color:var(--pri2)}
+  .code{font-size:1.8rem;font-weight:800;letter-spacing:.2em;text-align:center;color:var(--pri);
+    background:#e6f0ee;border-radius:12px;padding:12px;margin:8px 0}
+  .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:#1c2422;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:.92rem;
+    max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
-<script>window.onerror=function(m,u,l){var i=document.getElementById("info");if(i)i.textContent="Error: "+m+" (línea "+l+")"};</script>
-<nav class="tabs"><button id="tA" class="act">Aviso</button><button id="tP">Presupuesto</button></nav>
-<div id="vAviso">
-<section id="estado">
-  <div id="zona">Pulsa EMPEZAR</div>
-  <div id="tarifa"></div>
-  <div id="concello"></div>
-  <div id="info">Necesita GPS e internet la primera vez. Sigue avisando con el móvil bloqueado.</div>
-</section>
-<section class="bar">
-  <button id="btn">EMPEZAR</button>
-  <div class="fila">
-    <input id="base" size="1" value="Santiago de Compostela" aria-label="Municipio de tu licencia">
-    <button id="cargar">Cambiar</button>
+
+<!-- Cargando -->
+<section id="vCarga" class="center"><p class="sub" style="text-align:center">Cargando…</p></section>
+
+<!-- Login -->
+<section id="vLogin" class="center hide">
+  <h1>MisRecados</h1>
+  <p class="sub">Compras y recados de la familia, en una sola lista.</p>
+  <div class="stack">
+    <button class="btn" id="bGoogle">Entrar con Google</button>
   </div>
-  <div class="fila"><label class="chk" style="flex:1"><input type="checkbox" id="voz" checked> Avisar en voz alta</label><button id="probarVoz">Probar voz</button></div>
-  <div id="log"></div>
-  <div id="ver" style="font-size:14px;color:#9aa4ae">Versión 9</div>
+  <div class="sep">o con email</div>
+  <div class="stack">
+    <input id="lEmail" type="email" placeholder="Email" autocomplete="email">
+    <input id="lPass" type="password" placeholder="Contraseña (mín. 6)" autocomplete="current-password">
+    <button class="btn sec" id="bEntrar">Entrar</button>
+    <button class="btn ghost" id="bRegistro">Crear cuenta nueva</button>
+  </div>
+  <div class="err" id="lErr"></div>
 </section>
+
+<!-- Perfil + familia -->
+<section id="vFamilia" class="center hide">
+  <h1>Hola 👋</h1>
+  <p class="sub">¿Cómo te llamas en la familia?</p>
+  <input id="fNombre" placeholder="Tu nombre (ej. Mamá, Luis, Ana)" maxlength="20">
+  <div class="sep">Luego, una de dos:</div>
+  <div class="stack">
+    <input id="fFamNombre" placeholder="Nombre de la familia (ej. Casa Cunqueiro)" maxlength="30">
+    <button class="btn" id="bCrear">Crear familia nueva</button>
+  </div>
+  <div class="sep">o únete con un código</div>
+  <div class="stack">
+    <input id="fCodigo" placeholder="CÓDIGO" maxlength="6" style="text-transform:uppercase;letter-spacing:.2em;text-align:center">
+    <button class="btn sec" id="bUnirse">Unirme a mi familia</button>
+  </div>
+  <div class="err" id="fErr"></div>
+  <button class="btn ghost" id="bSalir1" style="margin-top:16px">Cerrar sesión</button>
+</section>
+
+<!-- En pausa -->
+<section id="vPausa" class="center hide">
+  <h1>⏸ En pausa</h1>
+  <p class="sub">Tu acceso a <b id="paFam"></b> está en pausa. Cuando te vuelvan a activar, verás la lista otra vez.</p>
+  <div class="stack">
+    <button class="btn sec" id="bDejar2">Salir de esta familia</button>
+    <button class="btn ghost" id="bSalir3">Cerrar sesión</button>
+  </div>
+</section>
+
+<!-- App -->
+<section id="vApp" class="hide">
+  <header>
+    <div class="hrow">
+      <h2 id="hFam">Familia</h2>
+      <button class="icon-btn" id="bFamilia">👪 Familia</button>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-t="pend">Pendiente<span class="n" id="nPend">0</span></button>
+      <button class="tab" data-t="mio">Lo mío<span class="n" id="nMio">0</span></button>
+      <button class="tab" data-t="hecho">Entregado</button>
+      <button class="tab" data-t="gastos">💶 Gastos</button>
+    </div>
+  </header>
+  <main id="lista"></main>
+  <button class="fab" id="bNuevo" aria-label="Añadir">+</button>
+</section>
+
+<!-- Sheet: nuevo -->
+<div class="back hide" id="sNuevo">
+  <div class="sheet">
+    <h3>Nuevo encargo</h3>
+    <label>¿Qué necesitas?</label>
+    <input id="nQue" placeholder="Ej. Leche, recoger paquete…" maxlength="60">
+    <label>Detalles (opcional)</label>
+    <textarea id="nDet" rows="2" placeholder="Cantidad, marca, horario…" maxlength="200"></textarea>
+    <label>¿Dónde?</label>
+    <input id="nDonde" list="dlDonde" placeholder="Supermercado, farmacia…" maxlength="30">
+    <datalist id="dlDonde"></datalist>
+    <label>Urgencia</label>
+    <div class="seg" id="nUrg">
+      <button data-v="normal" class="on">Normal</button>
+      <button data-v="hoy">Hoy</button>
+      <button data-v="urgente">Urgente</button>
+    </div>
+    <div class="row2">
+      <button class="btn ghost" data-close>Cancelar</button>
+      <button class="btn" id="bGuardar">Añadir</button>
+    </div>
+  </div>
 </div>
-<div id="vPres" hidden>
-<section class="pres">
-  <h2>Presupuesto</h2>
-  <label class="t" for="oTxt">Origen</label>
-  <div class="fila"><input id="oTxt" size="1" placeholder="Calle, lugar, hotel…"><button id="oBus">Buscar</button></div>
-  <button id="oYo" class="sec">Usar mi posición como origen</button>
-  <div id="oRes" class="res"></div>
-  <div id="oSel" class="elegido"></div>
-  <label class="t" for="dTxt">Destino</label>
-  <div class="fila"><input id="dTxt" size="1" placeholder="Calle, lugar, pueblo…"><button id="dBus">Buscar</button></div>
-  <div id="dRes" class="res"></div>
-  <div id="dSel" class="elegido"></div>
-  <label class="t" for="fh">Fecha y hora del servicio</label>
-  <input id="fh" type="datetime-local" class="campo">
-  <label class="chk"><input type="checkbox" id="fest"> Es día festivo</label>
-  <label class="chk"><input type="checkbox" id="iv"> Ida y vuelta</label>
-  <div class="dos">
-    <label>Espera (minutos)<input id="esp" type="number" min="0" value="0" class="campo" inputmode="numeric"></label>
-    <label>Maletas<input id="mal" type="number" min="0" value="0" class="campo" inputmode="numeric"></label>
+
+<!-- Sheet: familia -->
+<div class="back hide" id="sFam">
+  <div class="sheet">
+    <h3 id="sfNombre">Familia</h3>
+    <p class="sub" style="color:var(--sub);margin:4px 0">Código para invitar:</p>
+    <div class="code" id="sfCodigo">——</div>
+    <button class="btn sec" id="bCompartir">Compartir invitación</button>
+    <label>Miembros</label>
+    <ul class="members" id="sfMiembros"></ul>
+    <button class="btn ghost" id="bNotif">🔔 Activar avisos en este móvil</button>
+    <button class="btn ghost" id="bDejar">Salir de esta familia</button>
+    <button class="btn ghost" id="bSalir2">Cerrar sesión</button>
+    <button class="btn" data-close style="margin-top:8px">Cerrar</button>
   </div>
-  <div class="dos">
-    <label>Bicicletas<input id="bic" type="number" min="0" value="0" class="campo" inputmode="numeric"></label>
-    <span></span>
-  </div>
-  <label class="chk"><input type="checkbox" id="aut"> Por autopista (con peaje)</label>
-  <div class="dos" id="peaBox" hidden>
-    <label>Peaje total (€)<input id="pea" type="number" min="0" step="0.01" value="0" class="campo" inputmode="decimal"></label>
-    <span></span>
-  </div>
-  <label class="chk"><input type="checkbox" id="rsv"> Reserva</label>
-  <label class="chk"><input type="checkbox" id="aer"> Precio fijo aeropuerto</label>
-  <button id="calc">CALCULAR PRECIO</button>
-  <div id="pInfo" class="pinfo"></div>
-  <div id="desg" class="desg"></div>
-  <label class="t" for="precio">Precio a enviar (€) — puedes cambiarlo</label>
-  <input id="precio" class="campo grande" inputmode="decimal">
-  <label class="t" for="datos">Datos del taxi (se guardan)</label>
-  <textarea id="datos" class="campo" rows="3"></textarea>
-  <a id="wa" href="#">Enviar por WhatsApp</a>
-  <button id="cop" class="sec">Copiar texto del presupuesto</button>
-  <div id="cInfo" class="pinfo"></div>
-  <details class="ajustes">
-    <summary>Ajustes de tarifas</summary>
-    <p class="pinfo">Cuando suban las tarifas, cambia aquí los números. Se guardan solos en el móvil.</p>
-    <div id="ajCampos"></div>
-    <button id="ajReset" class="sec">Volver a las tarifas de la hoja</button>
-    <div id="ajInfo" class="pinfo"></div>
-  </details>
-</section>
 </div>
-<script src="capacitor.js"></script>
-<script>
-window.onunhandledrejection=function(e){var i=document.getElementById('info');if(i)i.textContent='Error: '+((e.reason&&e.reason.message)||e.reason)};
-{
-const $=id=>document.getElementById(id);
-const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let base=LS.get('base')||'Santiago de Compostela';
-let poly=null,watchId=null,wake=null,audio=null;
-// ---- Modo app Android (Capacitor) ----
-const NATIVO=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&typeof Capacitor.registerPlugin==='function');
-const BG=NATIVO?Capacitor.registerPlugin('BackgroundGeolocation'):null;
-const NOTI=NATIVO?Capacitor.registerPlugin('LocalNotifications'):null;
-const TTS=NATIVO?Capacitor.registerPlugin('TextToSpeech'):null;
-let notiId=1;
-async function prepararNotis(){
-  if(!NOTI)return;
-  try{
-    await NOTI.requestPermissions();
-    await NOTI.createChannel({id:'limite',name:'Aviso de límite',description:'Cambio de tarifa',importance:5,visibility:1,vibration:true});
-  }catch(e){}
-}
-function notificar(titulo,texto){
-  if(!NOTI)return;
-  NOTI.schedule({notifications:[{id:notiId++,title:titulo,body:texto,channelId:'limite'}]}).catch(()=>{});
-}
-let lado=null,pendiente=null,cuenta=0;          // dentro/fuera confirmado
-let concelloActual=null,ultimaConsulta=0;
-let ultimaPos=null;
-$('base').value=base;
-txt($('ver'),'Versión 9 · '+(NATIVO?'app Android':'web'));
 
-function txt(el,s){el.textContent=s}
-function hora(){return new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
-function apunta(html){const d=document.createElement('div');d.innerHTML=html;$('log').prepend(d)}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+<!-- Sheet: precio -->
+<div class="back hide" id="sPrecio">
+  <div class="sheet">
+    <h3 id="spTitulo">¿Cuánto ha costado?</h3>
+    <p style="color:var(--sub);margin:4px 0 0" id="spQue"></p>
+    <label>Precio en euros</label>
+    <input id="spValor" class="big-input" inputmode="decimal" placeholder="0,00 €">
+    <label class="chk-t hide" id="spTicketBox"><input type="checkbox" id="spTicket"> Apuntar también el total de toda la compra (ticket)</label>
+    <div class="row2">
+      <button class="btn ghost" id="spSin">Sin precio</button>
+      <button class="btn" id="spOk">Guardar</button>
+    </div>
+  </div>
+</div>
 
-// ---- Límite del municipio (OpenStreetMap), guardado en el móvil ----
-async function cargarLimite(nombre,forzar){
-  const clave='poly:'+nombre;
-  if(!forzar){const c=LS.get(clave);if(c){poly=JSON.parse(c);return true}}
-  txt($('info'),'Descargando límite de '+nombre+'…');
-  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=es&polygon_geojson=1&polygon_threshold=0.0001&limit=10&q='+encodeURIComponent(nombre);
-  const r=await fetch(url,{headers:{'Accept-Language':'es'}});
-  const lista=await r.json();
-  const ok=lista.find(x=>x.geojson&&/Polygon/.test(x.geojson.type)&&(x.addresstype==='municipality'||x.type==='administrative'))
-        ||lista.find(x=>x.geojson&&/Polygon/.test(x.geojson.type));
-  if(!ok)throw new Error('No encuentro el límite de '+nombre);
-  poly=ok.geojson;
-  LS.set(clave,JSON.stringify(poly));
-  return true;
-}
+<!-- Sheet: total de la compra (ticket) -->
+<div class="back hide" id="sTicket">
+  <div class="sheet">
+    <h3>🧾 Total de la compra</h3>
+    <p style="color:var(--sub);margin:4px 0 0">Lo que marca el ticket, aunque se hayan traído más cosas de las pedidas.</p>
+    <label>📷 Foto del ticket — la app lo lee sola</label>
+    <input id="tkFoto" type="file" accept="image/*">
+    <img id="tkPrev" class="foto-prev hide" alt="Foto del ticket">
+    <div id="tkIA" class="ia-est hide"></div>
+    <label>Total del ticket (€)</label>
+    <input id="tkTotal" class="big-input" inputmode="decimal" placeholder="0,00 €">
+    <label>¿Dónde?</label>
+    <input id="tkDonde" list="dlDonde" placeholder="Supermercado…" maxlength="30">
+    <label>¿Quién la ha hecho (pagado)?</label>
+    <select id="tkPago"></select>
+    <label>¿Para quién es?</label>
+    <select id="tkPara"></select>
+    <label>Fecha</label>
+    <input id="tkFecha" type="date">
+    <label>Nota (opcional)</label>
+    <input id="tkNota" maxlength="80" placeholder="Ej. compra de la semana">
+    <label>Productos (opcional)</label>
+    <div id="tkProd"></div>
+    <button class="btn sec" id="tkAddProd" style="margin-top:8px">＋ Añadir producto</button>
+    <div id="tkSuma" class="suma"></div>
+    <div class="row2">
+      <button class="btn ghost" data-close>Cancelar</button>
+      <button class="btn" id="tkOk">Guardar</button>
+    </div>
+  </div>
+</div>
 
-// ---- ¿Punto dentro del polígono? ----
-function enAnillo(x,y,a){let d=false;for(let i=0,j=a.length-1;i<a.length;j=i++){const[xi,yi]=a[i],[xj,yj]=a[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)d=!d}return d}
-function enPoligono(x,y,p){if(!enAnillo(x,y,p[0]))return false;for(let k=1;k<p.length;k++)if(enAnillo(x,y,p[k]))return false;return true}
-function dentro(lon,lat){
-  if(poly.type==='Polygon')return enPoligono(lon,lat,poly.coordinates);
-  return poly.coordinates.some(p=>enPoligono(lon,lat,p));
-}
+<!-- Sheet: ver foto del ticket -->
+<div class="back hide" id="sFoto">
+  <div class="sheet">
+    <h3 id="sfTit">🧾 Ticket</h3>
+    <div id="sfProd"></div>
+    <p id="sfCargando" style="color:var(--sub)">Cargando foto…</p>
+    <img id="sfImg" class="foto-grande hide" alt="Foto del ticket">
+    <button class="btn" data-close style="margin-top:12px">Cerrar</button>
+  </div>
+</div>
+<input id="fotoTarde" type="file" accept="image/*" class="hide">
 
-// ---- Avisos ----
-function pitido(agudo){
-  if(!audio)return;
-  const t=audio.currentTime;
-  [0,0.35,0.7].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();
-    o.frequency.value=agudo?1200:700;o.connect(g);g.connect(audio.destination);
-    g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.6,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.28);
-    o.start(t+d);o.stop(t+d+0.3)});
-}
-function decirWeb(s){if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(s);u.lang='es-ES';speechSynthesis.cancel();speechSynthesis.speak(u)}
-function decir(s,forzar){
-  if(!forzar&&!$('voz').checked)return;
-  if(TTS){TTS.speak({text:s,lang:'es-ES',rate:1.0,pitch:1.0,volume:1.0,category:'playback'}).catch(e=>{txt($('info'),'Voz: '+(e&&e.message||e));decirWeb(s)})}
-  else decirWeb(s);
-}
-function vibrar(){try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}}
+<div class="toast hide" id="toast"></div>
 
-function pinta(){
-  const e=$('estado');e.className=lado||'';
-  if(lado==='dentro'){txt($('zona'),'DENTRO de '+base);txt($('tarifa'),'Tarifa urbana')}
-  if(lado==='fuera'){txt($('zona'),'FUERA de '+base);txt($('tarifa'),'Tarifa interurbana')}
-  txt($('concello'),concelloActual?'Concello: '+concelloActual:'');
-}
+<script type="module">
+/* =========================================================
+   1) PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO FIREBASE
+   (Consola Firebase → Configuración del proyecto → Tus apps → Web)
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBeG08kPoGh_Ih-6rOintze6vJCQNNlCBk",
+  authDomain: "misrecados.firebaseapp.com",
+  projectId: "misrecados",
+  storageBucket: "misrecados.firebasestorage.app",
+  messagingSenderId: "20351245932",
+  appId: "1:20351245932:web:25c52ff86f9e3816d2c249"
+};
 
-function cambioLado(nuevo,primera){
-  lado=nuevo;pinta();
-  if(primera){apunta('<b>'+hora()+'</b> Empieza '+(nuevo==='dentro'?'dentro':'fuera')+' de '+esc(base));return}
-  vibrar();pitido(nuevo==='fuera');
-  if(nuevo==='fuera')notificar('FUERA de '+base,'Tarifa interurbana');
-  else notificar('DENTRO de '+base,'Tarifa urbana');
-  if(nuevo==='fuera'){decir('Sales de '+base+'. Tarifa interurbana.');apunta('<b>'+hora()+'</b> SALES de '+esc(base)+' → interurbana')}
-  else{decir('Entras en '+base+'. Tarifa urbana.');apunta('<b>'+hora()+'</b> ENTRAS en '+esc(base)+' → urbana')}
-  ultimaConsulta=0; // pide el nombre del concello nuevo
-}
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
+  signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot,
+  writeBatch, arrayUnion, arrayRemove, serverTimestamp, deleteField
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ---- Nombre del concello donde estás (con internet, como mucho cada 40 s) ----
-async function nombreConcello(lat,lon){
-  if(Date.now()-ultimaConsulta<40000)return;
-  ultimaConsulta=Date.now();
-  try{
-    const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat='+lat+'&lon='+lon,{headers:{'Accept-Language':'es'}});
-    const j=await r.json(),a=j.address||{};
-    const n=a.municipality||a.city||a.town||a.village||a.county;
-    if(n&&n!==concelloActual){
-      const antes=concelloActual;concelloActual=n;pinta();
-      if(antes){apunta('<b>'+hora()+'</b> Entras en el concello de '+esc(n));
-        if(lado==='fuera'){vibrar();decir('Entras en '+n);notificar('Concello de '+n,'Sigues fuera de '+base)}}
-    }
-  }catch(e){}
-}
-
-// ---- GPS ----
-let ultimaLectura=0,reinicios=0;
-function posicion(p){
-  ultimaLectura=Date.now();
-  const{latitude:lat,longitude:lon,accuracy:acc}=p.coords;
-  ultimaPos=[lat,lon];
-  txt($('info'),'GPS ±'+Math.round(acc)+' m · '+hora());
-  if(acc>150)return; // señal mala: no decide
-  const ahora=dentro(lon,lat)?'dentro':'fuera';
-  if(lado===null){cambioLado(ahora,true);nombreConcello(lat,lon);return}
-  if(ahora===lado){pendiente=null;cuenta=0}
-  else{ // pide 2 lecturas seguidas para no avisar en falso junto al límite
-    if(pendiente===ahora)cuenta++;else{pendiente=ahora;cuenta=1}
-    if(cuenta>=2){pendiente=null;cuenta=0;cambioLado(ahora,false)}
-  }
-  nombreConcello(lat,lon);
-}
-function errorGPS(e){txt($('info'),e.code===1?'Has denegado el GPS: actívalo en los permisos del navegador':'Sin señal GPS, reintentando…')}
-
-async function pantallaEncendida(){
-  try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}
-}
-document.addEventListener('visibilitychange',()=>{if(watchId!==null&&document.visibilityState==='visible')pantallaEncendida()});
-
-async function arrancarGPS(){
-  watchId=await BG.addWatcher({
-    backgroundTitle:'Aviso de concello activo',
-    backgroundMessage:'Vigilando el límite de '+base,
-    requestPermissions:true,stale:false,distanceFilter:15
-  },(loc,err)=>{
-    if(err){
-      if(err.code==='NOT_AUTHORIZED'){txt($('info'),'Falta el permiso de ubicación. Ábrelo en Ajustes.');BG.openSettings()}
-      else errorGPS({code:2});
-      return;
-    }
-    if(loc)posicion({coords:{latitude:loc.latitude,longitude:loc.longitude,accuracy:loc.accuracy}});
-  });
-}
-setInterval(async()=>{
-  if(!NATIVO||watchId===null)return;
-  if(Date.now()-ultimaLectura<300000)return; // 5 min sin posiciones
-  try{await BG.removeWatcher({id:watchId})}catch(e){}
-  ultimaLectura=Date.now();reinicios++;
-  await arrancarGPS();
-},60000);
-async function empezar(){
-  txt($('info'),'Arrancando…');
-  LS.set('activo','1');ultimaLectura=Date.now();
-  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
-  try{await cargarLimite(base,false)}catch(e){txt($('info'),e.message+'. Revisa el nombre o la conexión.');return}
-  if(NATIVO){
-    await prepararNotis();
-    await arrancarGPS();
-  }else{
-    if(!navigator.geolocation){txt($('info'),'Este navegador no tiene GPS');return}
-    watchId=navigator.geolocation.watchPosition(posicion,errorGPS,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
-    await pantallaEncendida();
-  }
-  $('btn').textContent='PARAR';$('btn').classList.add('on');
-  txt($('zona'),'Buscando GPS…');
-}
-function parar(){
-  LS.set('activo','0');
-  if(watchId!==null){if(NATIVO)BG.removeWatcher({id:watchId}).catch(()=>{});else navigator.geolocation.clearWatch(watchId)}
-  watchId=null;lado=null;pendiente=null;cuenta=0;
-  try{wake&&wake.release()}catch(e){}wake=null;
-  $('btn').textContent='EMPEZAR';$('btn').classList.remove('on');
-  $('estado').className='';txt($('zona'),'Parado');txt($('tarifa'),'');
-}
-$('btn').addEventListener('click',()=>watchId===null?empezar():parar());
-if(LS.get('activo')==='1')setTimeout(()=>{if(watchId===null)empezar()},800);
-$('probarVoz').addEventListener('click',()=>decir('Prueba de voz. Sales de '+base+'. Tarifa interurbana.',true));
-$('cargar').addEventListener('click',async()=>{
-  const n=$('base').value.trim();if(!n)return;
-  try{base=n;await cargarLimite(n,true);LS.set('base',n);lado=null;txt($('info'),'Límite de '+n+' cargado');apunta('<b>'+hora()+'</b> Municipio base: '+esc(n))}
-  catch(e){txt($('info'),e.message)}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
 });
 
-// ================= PRESUPUESTO =================
-// Pestañas
-function verPestana(p){
-  $('vAviso').hidden=p!=='A';$('vPres').hidden=p!=='P';
-  $('tA').classList.toggle('act',p==='A');$('tP').classList.toggle('act',p==='P');
-  window.scrollTo(0,0);
+const COLORES = ["#2563eb","#db2777","#ea580c","#7c3aed","#059669","#ca8a04","#0891b2","#dc2626"];
+const DONDE_BASE = ["Supermercado","Farmacia","Panadería","Carnicería","Frutería","Correos","Ferretería","Banco","Otro"];
+const URG_ORDEN = { urgente:0, hoy:1, normal:2 };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vistas = ["vCarga","vLogin","vFamilia","vPausa","vApp"];
+const ver = id => vistas.forEach(v => $("#"+v).classList.toggle("hide", v !== id));
+
+let user = null, perfil = null, familia = null, items = [], tickets = [];
+let unsubFam = null, unsubItems = null, tab = "pend", primeraCarga = true;
+
+function toast(msg, ms = 2600){
+  const t = $("#toast"); t.textContent = msg; t.classList.remove("hide");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hide"), ms);
 }
-$('tA').addEventListener('click',()=>verPestana('A'));
-$('tP').addEventListener('click',()=>verPestana('P'));
-
-// Tarifas (hoja oficial del taxi)
-const TU={diurno:{min:4.30,km:1.20,h:21.00},nocturno:{min:5.00,km:1.44,h:29.37},festivos:{min:4.75,km:1.30,h:24.30}};
-
-const TI={A:{min:3.75,km:1.25,h:16.61},B:{min:4.50,km:1.50,h:19.91}};
-
-const SUP={maleta:0.60,bici:3.20,reserva:3.20,aeropuerto:23.00,aeroKm:15,kmMinU:1.7,kmMinI:3};
-const OFICIAL=JSON.stringify({TU,TI,SUP});
-const AJ=[
- ['Urbana diurno (7 a 23 h)',[['TU.diurno.min','Mínimo'],['TU.diurno.km','€ por km'],['TU.diurno.h','€ hora espera']]],
- ['Urbana nocturno',[['TU.nocturno.min','Mínimo'],['TU.nocturno.km','€ por km'],['TU.nocturno.h','€ hora espera']]],
- ['Urbana festivos',[['TU.festivos.min','Mínimo'],['TU.festivos.km','€ por km'],['TU.festivos.h','€ hora espera']]],
- ['Interurbana A',[['TI.A.min','Mínimo'],['TI.A.km','€ por km'],['TI.A.h','€ hora espera']]],
- ['Interurbana B',[['TI.B.min','Mínimo'],['TI.B.km','€ por km'],['TI.B.h','€ hora espera']]],
- ['Suplementos y otros',[['SUP.maleta','Maleta'],['SUP.bici','Bicicleta'],['SUP.reserva','Reserva'],['SUP.aeropuerto','Aeropuerto fijo'],['SUP.aeroKm','Km incluidos aeropuerto'],['SUP.kmMinU','Km incluidos mínimo urbana'],['SUP.kmMinI','Km incluidos mínimo interurbana']]]
-];
-const OBJ={TU,TI,SUP};
-function leerRuta(r){return r.split('.').reduce((o,k)=>o[k],OBJ)}
-function ponerRuta(r,v){const k=r.split('.'),u=k.pop();k.reduce((o,x)=>o[x],OBJ)[u]=v}
-function cargarAjustes(){
-  let g={};try{g=JSON.parse(LS.get('tarifas')||'{}')}catch(e){}
-  for(const r in g){const v=+g[r];if(isFinite(v)&&v>=0)try{ponerRuta(r,v)}catch(e){}}
+function errTxt(e){
+  const c = e?.code || "";
+  if (c.includes("invalid-credential") || c.includes("wrong-password")) return "Email o contraseña incorrectos.";
+  if (c.includes("email-already-in-use")) return "Ese email ya tiene cuenta. Pulsa Entrar.";
+  if (c.includes("weak-password")) return "La contraseña debe tener al menos 6 caracteres.";
+  if (c.includes("invalid-email")) return "El email no es válido.";
+  if (c.includes("popup-closed")) return "";
+  if (c.includes("permission-denied")) return "Sin permiso. Revisa el código o las reglas de Firestore.";
+  return e?.message || "Ha ocurrido un error.";
 }
-function guardarAjustes(){const g={};AJ.forEach(([,cs])=>cs.forEach(([r])=>g[r]=leerRuta(r)));LS.set('tarifas',JSON.stringify(g))}
-function pintarAjustes(){
-  const caja=$('ajCampos');caja.textContent='';
-  AJ.forEach(([titulo,cs])=>{
-    const h=document.createElement('h3');h.textContent=titulo;caja.appendChild(h);
-    cs.forEach(([r,et])=>{
-      const fila=document.createElement('label');fila.className='aj';
-      const t=document.createElement('span');t.textContent=et;
-      const i=document.createElement('input');i.type='text';i.inputMode='decimal';i.value=String(leerRuta(r)).replace('.',',');
-      i.addEventListener('change',()=>{const v=parseFloat(i.value.replace(',','.'));
-        if(isFinite(v)&&v>=0){ponerRuta(r,v);guardarAjustes();txt($('ajInfo'),'Guardado: '+titulo+' · '+et+' = '+String(v).replace('.',','))}
-        else{i.value=String(leerRuta(r)).replace('.',',');txt($('ajInfo'),'Número no válido')}});
-      fila.append(t,i);caja.appendChild(fila);
-    });
+function cuando(ts){
+  if (!ts?.toDate) return "";
+  const d = ts.toDate(), hoy = new Date();
+  const hh = d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  if (d.toDateString() === hoy.toDateString()) return "hoy " + hh;
+  const ayer = new Date(hoy); ayer.setDate(hoy.getDate()-1);
+  if (d.toDateString() === ayer.toDateString()) return "ayer " + hh;
+  return d.toLocaleDateString("es-ES",{day:"numeric",month:"short"}) + " " + hh;
+}
+const EUR = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+const eur = n => EUR.format(n || 0);
+function leerPrecio(txt){
+  const n = parseFloat(String(txt).replace(/[€\s]/g, "").replace(",", "."));
+  return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
+}
+// Abre la hoja de precio. Devuelve: número, null (sin precio) o undefined (cancelado)
+let quiereTicket = false;
+function pedirPrecio(item, titulo, conTicket){
+  return new Promise(res => {
+    const sh = $("#sPrecio"), inp = $("#spValor");
+    $("#spTicketBox").classList.toggle("hide", !conTicket); $("#spTicket").checked = false; quiereTicket = false;
+    $("#spTitulo").textContent = titulo;
+    $("#spQue").textContent = item.que;
+    inp.value = item.precio != null ? String(item.precio).replace(".", ",") : "";
+    sh.classList.remove("hide"); setTimeout(() => inp.focus(), 150);
+    const fin = v => { quiereTicket = v !== undefined && conTicket && $("#spTicket").checked; sh.classList.add("hide"); sh.onclick = $("#spOk").onclick = $("#spSin").onclick = null; res(v); };
+    $("#spOk").onclick = () => {
+      const p = leerPrecio(inp.value);
+      if (inp.value.trim() && p === null) return toast("Precio no válido.");
+      fin(inp.value.trim() ? p : null);
+    };
+    $("#spSin").onclick = () => fin(null);
+    sh.onclick = e => { if (e.target === sh) fin(undefined); };
   });
 }
-cargarAjustes();pintarAjustes();
-$('ajReset').addEventListener('click',()=>{
-  const o=JSON.parse(OFICIAL);Object.assign(TU,o.TU);Object.assign(TI,o.TI);Object.assign(SUP,o.SUP);
-  LS.set('tarifas','{}');pintarAjustes();txt($('ajInfo'),'Tarifas de la hoja restablecidas');
+let mesVista = new Date(); mesVista.setDate(1);
+
+const colorDe = uid => familia?.miembrosInfo?.[uid]?.color || "#999";
+const nombreDe = (uid, fallback) => familia?.miembrosInfo?.[uid]?.nombre || fallback || "¿?";
+
+/* ---------- Login ---------- */
+$("#bGoogle").onclick = async () => {
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(e){ $("#lErr").textContent = errTxt(e); }
+};
+$("#bEntrar").onclick = async () => {
+  try { await signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); }
+  catch(e){ $("#lErr").textContent = errTxt(e); }
+};
+$("#bRegistro").onclick = async () => {
+  try { await createUserWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); }
+  catch(e){ $("#lErr").textContent = errTxt(e); }
+};
+const salir = () => { pararEscuchas(); signOut(auth); };
+$("#bSalir1").onclick = salir; $("#bSalir2").onclick = salir; $("#bSalir3").onclick = salir;
+
+onAuthStateChanged(auth, async u => {
+  user = u; pararEscuchas();
+  if (!u){ ver("vLogin"); return; }
+  const snap = await getDoc(doc(db, "usuarios", u.uid));
+  perfil = snap.exists() ? snap.data() : null;
+  if (perfil?.familiaId) entrarFamilia(perfil.familiaId);
+  else {
+    $("#fNombre").value = perfil?.nombre || (u.displayName || "").split(" ")[0] || "";
+    ver("vFamilia");
+  }
 });
-const AERO=[42.8963,-8.4151]; // Aeropuerto Rosalía de Castro
 
-function bandaU(d,fest){
-  const h=d.getHours(),m=d.getMonth()+1,dia=d.getDate(),w=d.getDay();
-  if(h>=23||h<7||(m===1&&dia===1)||(m===7&&dia===25)||(m===12&&dia===25))return'nocturno';
-  if(fest||w===0||(w===6&&h>=15))return'festivos';
-  return'diurno';
+/* ---------- Crear / unirse ---------- */
+function nuevoCodigo(){
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from(crypto.getRandomValues(new Uint8Array(6)), b => abc[b % abc.length]).join("");
 }
-function bandaI(d,fest){
-  const h=d.getHours(),m=d.getMonth()+1,dia=d.getDate(),w=d.getDay();
-  if(h>=22||h<6||w===0||fest||(m===12&&(dia===24||dia===31)))return'B';
-  return'A';
+function nombreValido(){
+  const n = $("#fNombre").value.trim();
+  if (!n){ $("#fErr").textContent = "Escribe tu nombre primero."; return null; }
+  return n;
 }
-const eur=n=>n.toFixed(2).replace('.',',')+' €';
-const kmTxt=n=>n.toFixed(1).replace('.',',')+' km';
-function corto(nombre){return String(nombre).split(',').slice(0,3).join(',').trim()}
-function distKm(a,b){const R=6371,r=Math.PI/180,dLa=(b[1]-a[1])*r,dLo=(b[0]-a[0])*r;
-  const x=Math.sin(dLa/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-
-// Fecha y hora por defecto: ahora
-(function(){const d=new Date(),p=n=>String(n).padStart(2,'0');
-  $('fh').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())})();
-
-// Datos del taxi guardados
-$('datos').value=LS.get('datosTaxi')||'Taxi licencia 75 · Santiago de Compostela\nTeléfono: ';
-$('datos').addEventListener('input',()=>{LS.set('datosTaxi',$('datos').value);montarMensaje()});
-
-// Búsqueda de lugares
-const sel={o:null,d:null};
-async function buscar(cual){
-  const q=$(cual+'Txt').value.trim();const caja=$(cual+'Res');
-  if(!q)return;
-  caja.textContent='Buscando…';
-  try{
-    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&viewbox=-9.4,43.9,-6.7,41.8&q='+encodeURIComponent(q);
-    const lista=await (await fetch(url,{headers:{'Accept-Language':'es'}})).json();
-    caja.textContent='';
-    if(!lista.length){caja.textContent='No encuentro ese sitio. Prueba añadiendo la ciudad y el país (ej. «Oporto, Portugal»).';return}
-    lista.forEach(x=>{
-      const b=document.createElement('button');b.textContent=corto(x.display_name);
-      b.addEventListener('click',()=>elegir(cual,{lat:+x.lat,lon:+x.lon,nombre:corto(x.display_name)}));
-      caja.appendChild(b);
+$("#bCrear").onclick = async () => {
+  const nombre = nombreValido(); if (!nombre) return;
+  const famNombre = $("#fFamNombre").value.trim() || "Mi familia";
+  $("#fErr").textContent = "";
+  for (let intento = 0; intento < 4; intento++){
+    const codigo = nuevoCodigo();
+    const famRef = doc(collection(db, "familias"));
+    const b = writeBatch(db);
+    b.set(famRef, {
+      nombre: famNombre, codigo, creadoPor: user.uid, creado: serverTimestamp(),
+      miembros: [user.uid],
+      miembrosInfo: { [user.uid]: { nombre, color: COLORES[0] } }
     });
-  }catch(e){caja.textContent='Sin conexión para buscar.'}
+    b.set(doc(db, "codigos", codigo), { familiaId: famRef.id, creadoPor: user.uid });
+    b.set(doc(db, "usuarios", user.uid), { nombre, familiaId: famRef.id }, { merge: true });
+    try { await b.commit(); entrarFamilia(famRef.id); return; }
+    catch(e){ if (!String(e.code).includes("permission-denied")) { $("#fErr").textContent = errTxt(e); return; } }
+  }
+  $("#fErr").textContent = "No se pudo crear. Inténtalo otra vez.";
+};
+$("#bUnirse").onclick = async () => {
+  const nombre = nombreValido(); if (!nombre) return;
+  const codigo = $("#fCodigo").value.trim().toUpperCase();
+  if (codigo.length !== 6){ $("#fErr").textContent = "El código tiene 6 caracteres."; return; }
+  $("#fErr").textContent = "";
+  try {
+    const c = await getDoc(doc(db, "codigos", codigo));
+    if (!c.exists()){ $("#fErr").textContent = "Ese código no existe."; return; }
+    const fid = c.data().familiaId;
+    const color = COLORES[Math.floor(Math.random()*COLORES.length)];
+    await updateDoc(doc(db, "familias", fid), {
+      miembros: arrayUnion(user.uid),
+      [`miembrosInfo.${user.uid}`]: { nombre, color }
+    });
+    await setDoc(doc(db, "usuarios", user.uid), { nombre, familiaId: fid }, { merge: true });
+    entrarFamilia(fid);
+  } catch(e){
+    $("#fErr").textContent = String(e.code).includes("permission-denied")
+      ? "No puedes unirte a esa familia. Pide permiso a quien la creó." : errTxt(e);
+  }
+};
+
+/* ---------- Escuchas en tiempo real ---------- */
+function pararEscuchas(){
+  unsubFam?.(); unsubItems?.(); unsubFam = unsubItems = null;
+  familia = null; items = []; primeraCarga = true;
 }
-function elegir(cual,lugar){
-  sel[cual]=lugar;$(cual+'Res').textContent='';
-  txt($(cual+'Sel'),'✓ '+lugar.nombre);
+const cerrarHojas = () => document.querySelectorAll(".back").forEach(b => b.classList.add("hide"));
+function entrarFamilia(fid){
+  pararEscuchas(); ver("vCarga");
+  unsubFam = onSnapshot(doc(db, "familias", fid), s => {
+    if (!s.exists()) return expulsado();
+    familia = { id: s.id, ...s.data() };
+    $("#hFam").textContent = familia.nombre;
+    // En pausa: no ve la lista hasta que el administrador lo reactive
+    if ((familia.pausados || []).includes(user.uid)){
+      unsubItems?.(); unsubItems = null; items = [];
+      $("#paFam").textContent = familia.nombre;
+      cerrarHojas(); ver("vPausa"); return;
+    }
+    if (!familia.miembros.includes(user.uid)) return expulsado();
+    if (!unsubItems) escucharItems(fid);
+    pintar(); pintarFamilia(); ver("vApp");
+  }, e => {
+    if (String(e.code).includes("permission-denied")) return expulsado();
+    $("#fErr").textContent = errTxt(e); ver("vFamilia");
+  });
 }
-$('oBus').addEventListener('click',()=>buscar('o'));
-$('dBus').addEventListener('click',()=>buscar('d'));
-$('oTxt').addEventListener('keydown',e=>{if(e.key==='Enter')buscar('o')});
-$('dTxt').addEventListener('keydown',e=>{if(e.key==='Enter')buscar('d')});
-$('oYo').addEventListener('click',async()=>{
-  txt($('oSel'),'Buscando tu posición…');
-  const usar=async(lat,lon)=>{
-    let nombre='Mi posición';
-    try{const j=await (await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat='+lat+'&lon='+lon,{headers:{'Accept-Language':'es'}})).json();if(j.display_name)nombre=corto(j.display_name)}catch(e){}
-    elegir('o',{lat,lon,nombre});
+function escucharItems(fid){
+  primeraCarga = true;
+  unsubItems = onSnapshot(collection(db, "familias", fid, "items"), s => {
+    if (!primeraCarga){
+      s.docChanges().forEach(ch => {
+        const d = ch.doc.data();
+        if (d.tipo === "ticket") return;
+        if (ch.type === "added" && d.pedidoPor !== user.uid && d.urgencia === "urgente")
+          avisar(`🔴 ${nombreDe(d.pedidoPor, d.pedidoPorNombre)} necesita: ${d.que}`);
+        if (ch.type === "modified" && d.pedidoPor === user.uid && d.estado === "entregado" && d.encargadoPor !== user.uid)
+          avisar(`✅ ${nombreDe(d.encargadoPor, d.encargadoPorNombre)} te ha traído: ${d.que}`);
+      });
+    }
+    primeraCarga = false;
+    const todos = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    items = todos.filter(i => i.tipo !== "ticket");
+    tickets = todos.filter(i => i.tipo === "ticket");
+    pintar();
+  }, () => {}); // si te pausan, la escucha se corta; la ficha de familia ya lo gestiona
+}
+// Te han quitado de la familia
+async function expulsado(){
+  pararEscuchas(); cerrarHojas();
+  try { await setDoc(doc(db, "usuarios", user.uid), { familiaId: null }, { merge: true }); } catch {}
+  $("#fErr").textContent = "Ya no formas parte de esa familia.";
+  ver("vFamilia");
+}
+
+/* ---------- Avisos (con la app abierta o en segundo plano reciente) ---------- */
+function avisar(msg){
+  toast(msg, 4000);
+  if ("Notification" in window && Notification.permission === "granted" && document.hidden){
+    navigator.serviceWorker?.ready.then(r => r.showNotification("MisRecados", { body: msg, icon: "icon-192.png" }))
+      .catch(() => new Notification("MisRecados", { body: msg }));
+  }
+}
+$("#bNotif").onclick = async () => {
+  if (!("Notification" in window)) return toast("Este navegador no admite avisos.");
+  const p = await Notification.requestPermission();
+  toast(p === "granted" ? "Avisos activados 🔔" : "Avisos no permitidos.");
+};
+
+/* ---------- Pintar lista ---------- */
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  tab = b.dataset.t;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  pintar();
+});
+
+function pintar(){
+  if (!familia) return;
+  const activos = items.filter(i => i.estado !== "entregado");
+  $("#nPend").textContent = activos.length;
+  $("#nMio").textContent = items.filter(i => i.estado !== "entregado" &&
+    (i.pedidoPor === user.uid || i.encargadoPor === user.uid)).length;
+
+  let lista;
+  if (tab === "pend") lista = activos;
+  else if (tab === "mio") lista = activos.filter(i => i.pedidoPor === user.uid || i.encargadoPor === user.uid);
+  else if (tab === "gastos") return pintarGastos();
+  else lista = items.filter(i => i.estado === "entregado" && !i.archivado)
+      .sort((a,b) => (b.entregadoEn?.seconds||0) - (a.entregadoEn?.seconds||0));
+
+  const main = $("#lista");
+  if (!lista.length){
+    main.innerHTML = `<div class="empty"><div>${tab==="hecho"?"📭":"🎉"}</div>
+      ${tab==="hecho" ? "Aún no hay nada entregado." : "No hay nada pendiente.<br>Pulsa + para apuntar algo."}</div>`;
+    return;
+  }
+
+  if (tab === "hecho"){
+    main.innerHTML = `<div class="limpiar"><button data-a="limpiar">🧹 Quitar todos (${lista.length})</button></div>`
+      + lista.map(card).join("")
+      + `<div class="nota">Al quitarlos de aquí, los precios siguen contando en 💶 Gastos.</div>`;
+    return;
+  }
+
+  // Agrupar por lugar, ordenar por urgencia y fecha
+  const grupos = {};
+  lista.forEach(i => (grupos[i.donde || "Otro"] ??= []).push(i));
+  const orden = Object.keys(grupos).sort((a,b) => {
+    const ua = Math.min(...grupos[a].map(i => URG_ORDEN[i.urgencia] ?? 2));
+    const ub = Math.min(...grupos[b].map(i => URG_ORDEN[i.urgencia] ?? 2));
+    return ua - ub || a.localeCompare(b, "es");
+  });
+  main.innerHTML = orden.map(g => {
+    const arr = grupos[g].sort((a,b) => (URG_ORDEN[a.urgencia]??2) - (URG_ORDEN[b.urgencia]??2)
+      || (a.creado?.seconds||0) - (b.creado?.seconds||0));
+    return `<div class="grp">📍 ${esc(g)} · ${arr.length}</div>` + arr.map(card).join("");
+  }).join("");
+}
+
+function card(i){
+  const c = colorDe(i.pedidoPor);
+  const yoPido = i.pedidoPor === user.uid, yoLlevo = i.encargadoPor === user.uid;
+  const urg = i.urgencia && i.urgencia !== "normal"
+    ? `<span class="urg ${i.urgencia}">${i.urgencia === "hoy" ? "HOY" : "URGENTE"}</span>` : "";
+  let est = `Pedido ${cuando(i.creado)}`;
+  if (i.estado === "encargado") est = `🚶 Se lo lleva <b>${esc(yoLlevo ? "tú" : nombreDe(i.encargadoPor, i.encargadoPorNombre))}</b>`;
+  if (i.estado === "entregado") est = `✅ Entregado por <b>${esc(yoLlevo ? "ti" : nombreDe(i.encargadoPor, i.encargadoPorNombre))}</b> · ${cuando(i.entregadoEn)} · ${esc(i.donde||"")}`;
+
+  let acts = "";
+  if (i.estado === "pendiente") acts = `<button class="a-take" data-a="take" data-id="${i.id}">🙋 Me lo llevo yo</button>`;
+  if (i.estado === "encargado" && yoLlevo) acts =
+    `<button class="a-drop" data-a="drop" data-id="${i.id}">Soltar</button>
+     <button class="a-done" data-a="done" data-id="${i.id}">✅ Entregado</button>`;
+  if (i.estado === "entregado") acts =
+    `<button class="a-price" data-a="price" data-id="${i.id}">💶 ${i.precio != null ? "Cambiar precio" : "Poner precio"}</button>
+     <button class="a-price" data-a="ent" data-id="${i.id}">${i.enTicket ? "🧾 Va en un ticket ✓" : "🧾 ¿Va en un ticket?"}</button>
+     <button class="a-del" data-a="arch" data-id="${i.id}" aria-label="Quitar">🗑</button>`;
+  if (yoPido && i.estado !== "entregado") acts += `<button class="a-del" data-a="del" data-id="${i.id}" aria-label="Borrar">🗑</button>`;
+
+  return `<div class="item ${i.estado}" style="--c:${c}">
+    <div class="top"><span class="chip">Para ${esc(yoPido ? "mí" : nombreDe(i.pedidoPor, i.pedidoPorNombre))}</span>${urg}${i.precio != null ? `<span class="precio">${eur(i.precio)}</span>` : ""}</div>
+    <div class="que">${esc(i.que)}</div>
+    ${i.detalle ? `<div class="det">${esc(i.detalle)}</div>` : ""}
+    <div class="est">${est}</div>
+    ${acts ? `<div class="acts">${acts}</div>` : ""}
+  </div>`;
+}
+
+/* ---------- Gastos ---------- */
+function pintarGastos(){
+  const y = mesVista.getFullYear(), m = mesVista.getMonth();
+  const delMes = items.filter(i => {
+    if (i.estado !== "entregado" || !i.entregadoEn?.toDate) return false;
+    const d = i.entregadoEn.toDate(); return d.getFullYear() === y && d.getMonth() === m;
+  });
+  const conPrecio = delMes.filter(i => i.precio != null)
+    .sort((a,b) => b.entregadoEn.seconds - a.entregadoEn.seconds);
+  const sinPrecio = delMes.length - conPrecio.length;
+  const total = conPrecio.reduce((s,i) => s + i.precio, 0);
+
+  const sumar = campo => {
+    const r = {};
+    conPrecio.forEach(i => { const k = i[campo] || "?"; r[k] = (r[k] || 0) + i.precio; });
+    return Object.entries(r).sort((a,b) => b[1] - a[1]);
   };
-  if(ultimaPos){usar(ultimaPos[0],ultimaPos[1]);return}
-  if(!navigator.geolocation){txt($('oSel'),'Sin GPS: escribe el origen');return}
-  navigator.geolocation.getCurrentPosition(p=>usar(p.coords.latitude,p.coords.longitude),
-    ()=>txt($('oSel'),'No pude leer el GPS: escribe el origen'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
-});
+  const filaPersona = ([uid, v]) => `<div class="linea"><span class="dot" style="--c:${colorDe(uid)}"></span>
+    <div class="t">${esc(nombreDe(uid))}</div><div class="v">${eur(v)}</div></div>`;
+  const nombreMes = mesVista.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+  const esActual = y === new Date().getFullYear() && m === new Date().getMonth();
 
-// Cálculo
-let ultimo=null;
-async function calcular(){
-  const o=sel.o,d=sel.d;
-  $('desg').textContent='';
-  if(!o||!d){txt($('pInfo'),'Elige origen y destino (pulsa Buscar y toca un resultado).');return}
-  txt($('pInfo'),'Calculando ruta…');txt($('cInfo'),'');
-  try{await cargarLimite(base,false)}catch(e){txt($('pInfo'),'No pude cargar el límite de '+base);return}
-  let ruta;
-  try{
-    const aut=$('aut').checked;
-    const url='https://router.project-osrm.org/route/v1/driving/'+o.lon+','+o.lat+';'+d.lon+','+d.lat+'?overview=full&geometries=geojson'+(aut?'&steps=true':'&exclude=toll');
-    let j=await (await fetch(url)).json();
-    if((!j.routes||!j.routes.length)&&!aut){ // plan B: ruta normal
-      j=await (await fetch(url.replace('&exclude=toll',''))).json();
-      if(j.routes&&j.routes.length)txt($('cInfo'),'Aviso: no pude evitar los peajes en esta ruta; revisa el trayecto.');
+  const mesKey = y + "-" + String(m + 1).padStart(2, "0");
+  const tkMes = tickets.filter(t => (t.fecha || "").startsWith(mesKey))
+    .sort((a,b) => (b.fecha || "").localeCompare(a.fecha || "") || (b.creado?.seconds||0) - (a.creado?.seconds||0));
+  const tkTotal = tkMes.reduce((s,t) => s + (t.total || 0), 0);
+  const sumarTk = campo => {
+    const r = {};
+    tkMes.forEach(t => { const k = t[campo] || "familia"; r[k] = (r[k] || 0) + (t.total || 0); });
+    return Object.entries(r).sort((a,b) => b[1] - a[1]);
+  };
+  const filaTk = ([k, v]) => k === "familia"
+    ? `<div class="linea"><span class="dot" style="--c:#94a3b8"></span><div class="t">Toda la familia</div><div class="v">${eur(v)}</div></div>`
+    : filaPersona([k, v]);
+  const fechaTxt = f => f ? new Date(f + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "short" }) : "";
+  const puedoBorrar = t => t.creadoPor === user.uid || familia.creadoPor === user.uid;
+  const bloqueTickets = `
+    <button class="btn-ticket" data-a="tnuevo">🧾 Apuntar el total de una compra</button>
+    ${tkMes.length ? `
+    <div class="total ticket" style="margin-top:10px"><small>Total de compras (tickets)</small><div class="eur">${eur(tkTotal)}</div>
+      <small>${tkMes.length} ticket${tkMes.length === 1 ? "" : "s"} este mes</small></div>
+    <div class="box"><h4>🧾 Quién hizo la compra</h4>${sumarTk("pagoPor").map(filaTk).join("")}</div>
+    <div class="box"><h4>🧾 Para quién era</h4>${sumarTk("para").map(filaTk).join("")}</div>
+    ${(() => {
+      const prods = tkMes.flatMap(t => (t.productos || []).map(pr => ({ ...pr, t })));
+      if (!prods.length) return "";
+      return `<details class="box"><summary>🛒 Lo comprado este mes · ${prods.length} producto${prods.length === 1 ? "" : "s"}</summary>
+        ${prods.map(pr => `<div class="linea"><span class="dot" style="--c:${colorDe(pr.t.pagoPor)}"></span>
+          <div class="t">${esc(pr.n)}${pr.c && pr.c !== 1 ? ` <small style="display:inline">×${esc(pr.c)}</small>` : ""}<small>${esc(pr.t.donde || "Compra")} · ${fechaTxt(pr.t.fecha)} · ${esc(nombreDe(pr.t.pagoPor, pr.t.pagoPorNombre))}</small></div>
+          <div class="v">${pr.p != null ? eur(pr.p) : ""}</div></div>`).join("")}</details>`;
+    })()}
+    <div class="box"><h4>🧾 Tickets</h4>${tkMes.map(t => `<div class="linea">
+      <span class="dot" style="--c:${colorDe(t.pagoPor)}"></span>
+      <div class="t">${esc(t.donde || "Compra")}<small>${fechaTxt(t.fecha)} · hizo ${esc(nombreDe(t.pagoPor, t.pagoPorNombre))} · para ${esc(t.para === "familia" || !t.para ? "toda la familia" : nombreDe(t.para, t.paraNombre))}${t.nota ? " · " + esc(t.nota) : ""}</small></div>
+      <div class="v">${eur(t.total)}</div>
+      ${t.foto || t.productos?.length ? `<button class="f" data-a="tver" data-id="${t.id}" aria-label="Ver ticket">🧾</button>` : ""}
+      ${t.foto ? "" : `<button class="x" data-a="tfoto" data-id="${t.id}" aria-label="Añadir foto">＋📷</button>`}
+      ${puedoBorrar(t) ? `<button class="x" data-a="tdel" data-id="${t.id}" aria-label="Borrar ticket">🗑</button>` : ""}</div>`).join("")}</div>` : ""}`;
+
+  $("#lista").innerHTML = `
+    <div class="mes">
+      <button data-a="mes" data-d="-1" aria-label="Mes anterior">‹</button>
+      <b>${nombreMes}</b>
+      <button data-a="mes" data-d="1" aria-label="Mes siguiente" ${esActual ? "style='visibility:hidden'" : ""}>›</button>
+    </div>
+    ${bloqueTickets}
+    ${resumenMes(tkMes, delMes.filter(i => !i.enTicket))}
+    <div class="total" style="margin-top:14px"><small>Encargos con precio</small><div class="eur">${eur(total)}</div>
+      <small>${conPrecio.length} compra${conPrecio.length === 1 ? "" : "s"} con precio</small></div>
+    ${conPrecio.length ? `
+    <div class="box"><h4>Para quién era</h4>${sumar("pedidoPor").map(filaPersona).join("")}</div>
+    <div class="box"><h4>Quién lo pagó</h4>${sumar("encargadoPor").map(filaPersona).join("")}</div>
+    <div class="box"><h4>Detalle</h4>${conPrecio.map(i => `<div class="linea">
+      <span class="dot" style="--c:${colorDe(i.pedidoPor)}"></span>
+      <div class="t">${esc(i.que)}<small>${esc(i.donde || "")} · ${cuando(i.entregadoEn)} · pagó ${esc(nombreDe(i.encargadoPor, i.encargadoPorNombre))}</small></div>
+      <div class="v">${eur(i.precio)}</div></div>`).join("")}</div>` :
+    `<div class="nota">No hay encargos con precio este mes.</div>`}
+    ${sinPrecio ? `<div class="nota">${sinPrecio} entrega${sinPrecio === 1 ? "" : "s"} sin precio este mes.</div>` : ""}`;
+}
+
+/* ---------- Resumen del mes: tiendas, categorías y tipos ---------- */
+const fmtCant = n => (Math.round(n * 100) / 100).toLocaleString("es-ES");
+function resumenMes(tkMes, encMes = []){
+  if (!tkMes.length && !encMes.length) return "";
+  const porTienda = {}, porCat = {}, porTipo = {};
+  let sinTipo = 0;
+  const sumarTipo = (tipo, g, c, e) => {
+    g = g || "Otros"; porCat[g] = (porCat[g] || 0) + e;
+    const k = tipo.charAt(0).toUpperCase() + tipo.slice(1).toLowerCase();
+    (porTipo[k] ??= { c: 0, e: 0, g }); porTipo[k].c += c; porTipo[k].e += e;
+  };
+  encMes.forEach(i => {
+    const tienda = (i.donde || "Otro").trim();
+    (porTienda[tienda] ??= { e: 0, n: 0, en: 0 }); porTienda[tienda].e += i.precio || 0; porTienda[tienda].en++;
+    if (!i.tp){ sinTipo++; return; }
+    sumarTipo(i.tp, i.cat, 1, i.precio || 0);
+  });
+  tkMes.forEach(t => {
+    const tienda = (t.donde || "Sin tienda").trim();
+    (porTienda[tienda] ??= { e: 0, n: 0, en: 0 }); porTienda[tienda].e += t.total || 0; porTienda[tienda].n++;
+    (t.productos || []).forEach(pr => {
+      if (!pr.t){ sinTipo++; return; }
+      sumarTipo(pr.t, pr.g, pr.c || 1, pr.p || 0);
+    });
+  });
+  const tiendas = Object.entries(porTienda).sort((a, b) => b[1].e - a[1].e);
+  const cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
+  const tipos = Object.entries(porTipo).sort((a, b) => b[1].e - a[1].e);
+  const fila = (t, sub, v) => `<div class="linea"><div class="t">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="v">${v}</div></div>`;
+  return `<div class="box"><h4>📊 Resumen del mes</h4>
+    <div style="font-weight:700;margin:6px 0 2px">🏪 Por supermercado o tienda</div>
+    ${tiendas.map(([k, v]) => fila(k, [v.n ? v.n + " ticket" + (v.n === 1 ? "" : "s") : "", v.en ? v.en + " encargo" + (v.en === 1 ? "" : "s") + " sin ticket" : ""].filter(Boolean).join(" · "), eur(v.e))).join("")}
+    ${cats.length ? `<div style="font-weight:700;margin:14px 0 2px">🗂 Por categoría</div>${cats.map(([k, v]) => fila(k, "", eur(v))).join("")}` : ""}
+    ${tipos.length ? `<details style="margin-top:12px"><summary style="font-weight:700;color:var(--txt);text-transform:none;letter-spacing:0;font-size:1rem">🥛 Por tipo de producto (${tipos.length})</summary>
+      ${tipos.map(([k, v]) => fila(k, "Cantidad: " + fmtCant(v.c) + " · " + v.g, eur(v.e))).join("")}</details>` : ""}
+    ${encMes.length ? `<div class="nota" style="text-align:left">Incluye ${encMes.length} encargo${encMes.length === 1 ? "" : "s"} entregado${encMes.length === 1 ? "" : "s"} que no va${encMes.length === 1 ? "" : "n"} en ningún ticket.</div>` : ""}
+    ${sinTipo ? `<button class="btn sec" data-a="clasificar" style="margin-top:12px">🤖 Clasificar ${sinTipo} producto${sinTipo === 1 ? "" : "s"} sin tipo</button>` : ""}
+  </div>`;
+}
+// Clasifica con Gemini los productos del mes que aún no tienen tipo (solo texto, sin fotos)
+async function clasificarMes(){
+  const y = mesVista.getFullYear(), m = mesVista.getMonth();
+  const mesKey = y + "-" + String(m + 1).padStart(2, "0");
+  const tks = tickets.filter(t => (t.fecha || "").startsWith(mesKey) && (t.productos || []).some(pr => !pr.t));
+  const encs = items.filter(i => i.estado === "entregado" && !i.enTicket && !i.tp && i.entregadoEn?.toDate
+    && i.entregadoEn.toDate().getFullYear() === y && i.entregadoEn.toDate().getMonth() === m);
+  const nombres = [...new Set([...tks.flatMap(t => t.productos.filter(pr => !pr.t).map(pr => pr.n)), ...encs.map(i => i.que)])];
+  if (!nombres.length) return;
+  toast("🤖 Clasificando " + nombres.length + " productos…", 6000);
+  const prompt = `Clasifica estos productos de supermercado de España. Responde SOLO con JSON: un objeto cuyas claves son los nombres EXACTOS que te doy y cuyo valor es {"tipo": producto genérico corto en singular (ej. "Leche", "Yogur", "Huevos", "Pan", "Detergente"), "categoria": una de: ${CATEGORIAS.join(", ")}}.
+Productos:
+${nombres.map(n => "- " + n).join("\n")}`;
+  const { txt, err } = await iaPedir([prompt], t => toast(t, 4000));
+  if (txt == null) return toast(iaMensajeError(err).split(" · ")[0], 6000);
+  let mapa;
+  try { mapa = leerJSON(txt); } catch { return toast("No entendí la respuesta. Prueba otra vez."); }
+  try {
+    const bt = writeBatch(db); let cambios = 0;
+    tks.forEach(t => {
+      const nuevos = t.productos.map(pr => {
+        if (pr.t || !mapa[pr.n]?.tipo) return pr;
+        cambios++;
+        return { ...pr, t: String(mapa[pr.n].tipo).slice(0, 30), g: CATEGORIAS.includes(mapa[pr.n].categoria) ? mapa[pr.n].categoria : "Otros" };
+      });
+      bt.update(doc(db, "familias", familia.id, "items", t.id), { productos: nuevos });
+    });
+    encs.forEach(i => {
+      const x = mapa[i.que]; if (!x?.tipo) return;
+      cambios++;
+      bt.update(doc(db, "familias", familia.id, "items", i.id), { tp: String(x.tipo).slice(0, 30), cat: CATEGORIAS.includes(x.categoria) ? x.categoria : "Otros" });
+    });
+    await bt.commit();
+    toast(`✅ ${cambios} productos clasificados`);
+  } catch(e){ toast(errTxt(e)); }
+}
+
+/* ---------- Acciones sobre encargos ---------- */
+$("#lista").onclick = async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  if (b.dataset.a === "mes"){ mesVista.setMonth(mesVista.getMonth() + Number(b.dataset.d)); return pintar(); }
+  if (b.dataset.a === "tnuevo") return abrirTicket({});
+  if (b.dataset.a === "clasificar"){ b.disabled = true; await clasificarMes(); b.disabled = false; return; }
+  if (b.dataset.a === "tver") return verTicket(b.dataset.id);
+  if (b.dataset.a === "tfoto"){ fotoPara = b.dataset.id; $("#fotoTarde").value = ""; $("#fotoTarde").click(); return; }
+  if (b.dataset.a === "tdel"){
+    if (!confirm("¿Borrar este ticket?")) return;
+    const t = tickets.find(x => x.id === b.dataset.id);
+    try {
+      await deleteDoc(doc(db, "familias", familia.id, "items", b.dataset.id));
+      if (t?.foto) deleteDoc(doc(db, "familias", familia.id, "fotos", b.dataset.id)).catch(() => {});
+      toast("Ticket borrado");
     }
-    if(!j.routes||!j.routes.length)throw 0;
-    ruta=j.routes[0];
-  }catch(e){txt($('pInfo'),'No pude calcular la ruta. Revisa la conexión.');return}
-
-  // Separa km dentro y fuera del término municipal
-  const c=ruta.geometry.coordinates;let kmU=0,kmI=0;
-  for(let i=1;i<c.length;i++){const a=c[i-1],b=c[i],l=distKm(a,b);
-    if(dentro((a[0]+b[0])/2,(a[1]+b[1])/2))kmU+=l;else kmI+=l}
-  const escala=(ruta.distance/1000)/((kmU+kmI)||1);kmU*=escala;kmI*=escala;
-  const kmTot=kmU+kmI;
-  const empiezaDentro=dentro(o.lon,o.lat),acabaDentro=dentro(d.lon,d.lat);
-
-  const fecha=new Date($('fh').value||Date.now());const fest=$('fest').checked;
-  const bu=bandaU(fecha,fest),bi=bandaI(fecha,fest),U=TU[bu],I=TI[bi];
-  const iv=$('iv').checked,esp=Math.max(0,+$('esp').value||0),aut=$('aut').checked;
-  let usaPeaje=false;
-  if(aut)try{usaPeaje=ruta.legs.some(l=>l.steps.some(st=>(st.intersections||[]).some(x=>(x.classes||[]).includes('toll'))))}catch(e){}
-  const mal=Math.max(0,+$('mal').value||0),bic=Math.max(0,+$('bic').value||0),pea=aut?Math.max(0,+String($('pea').value).replace(',','.')||0):0;
-
-  // Aeropuerto: se marca solo si un extremo es el aeropuerto y todo es dentro de Santiago
-  const esAero=(distKm([o.lon,o.lat],[AERO[1],AERO[0]])<1.5||distKm([d.lon,d.lat],[AERO[1],AERO[0]])<1.5)&&kmI<0.2;
-  if(esAero&&!$('aer').dataset.tocado)$('aer').checked=true;
-  const aero=$('aer').checked;
-
-  const L=[];let total=0;const add=(t,v)=>{L.push([t,v]);total+=v};
-  if(aero){
-    add('Aeropuerto, precio fijo (hasta '+SUP.aeroKm+' km)',SUP.aeropuerto);
-    const extra=Math.max(0,kmTot-SUP.aeroKm);if(extra>0.05)add('Exceso '+kmTxt(extra)+' × '+eur(U.km),extra*U.km);
-  }else if(empiezaDentro){
-    add('Mínimo urbana '+bu+' ('+String(SUP.kmMinU).replace('.',',')+' km)',U.min);
-    const bu2=Math.max(0,kmU-SUP.kmMinU);if(bu2>0.05)add('Urbana '+kmTxt(bu2)+' × '+eur(U.km),bu2*U.km);
-    if(kmI>0.05)add('Interurbana '+bi+' '+kmTxt(kmI)+' × '+eur(I.km),kmI*I.km);
-  }else{
-    add('Mínimo interurbana '+bi+' ('+String(SUP.kmMinI).replace('.',',')+' km)',I.min);
-    const bi2=Math.max(0,kmI-SUP.kmMinI);if(bi2>0.05)add('Interurbana '+bi+' '+kmTxt(bi2)+' × '+eur(I.km),bi2*I.km);
-    if(kmU>0.05)add('Urbana '+kmTxt(kmU)+' × '+eur(U.km),kmU*U.km);
+    catch(err){ toast(errTxt(err)); }
+    return;
   }
-  if(iv){
-    if(kmU>0.05)add('Vuelta, solo tramo urbano '+kmTxt(kmU)+' × '+eur(U.km),kmU*U.km);
-    else L.push(['Vuelta: sin tramo urbano',0]);
+  if (b.dataset.a === "limpiar"){
+    const hechos = items.filter(i => i.estado === "entregado" && !i.archivado);
+    if (!hechos.length || !confirm(`¿Quitar los ${hechos.length} entregados de la lista?`)) return;
+    try {
+      for (let k = 0; k < hechos.length; k += 400){
+        const bt = writeBatch(db);
+        hechos.slice(k, k + 400).forEach(i => bt.update(doc(db, "familias", familia.id, "items", i.id), { archivado: true }));
+        await bt.commit();
+      }
+      toast("Lista limpia 🧹");
+    } catch(err){ toast(errTxt(err)); }
+    return;
   }
-  if(esp>0){const h=acabaDentro?U.h:I.h;add('Espera '+esp+' min ('+eur(h)+'/h)',esp/60*h)}
-  if(mal>0)add('Maletas '+mal+' × '+eur(SUP.maleta),mal*SUP.maleta);
-  if(bic>0)add('Bicicletas '+bic+' × '+eur(SUP.bici),bic*SUP.bici);
-  if($('rsv').checked)add('Reserva',SUP.reserva);
-  if(pea>0)add('Peaje autopista',pea);
+  const ref = doc(db, "familias", familia.id, "items", b.dataset.id);
+  const it = items.find(x => x.id === b.dataset.id) || {};
+  const miNombre = nombreDe(user.uid);
+  try {
+    if (b.dataset.a === "take")
+      await updateDoc(ref, { estado: "encargado", encargadoPor: user.uid, encargadoPorNombre: miNombre, encargadoEn: serverTimestamp() });
+    if (b.dataset.a === "drop")
+      await updateDoc(ref, { estado: "pendiente", encargadoPor: deleteField(), encargadoPorNombre: deleteField(), encargadoEn: deleteField() });
+    if (b.dataset.a === "done"){
+      const p = await pedirPrecio(it, "¿Cuánto ha costado?", true);
+      if (p === undefined) return;
+      const abrir = quiereTicket;
+      await updateDoc(ref, { estado: "entregado", entregadoEn: serverTimestamp(), precio: p === null ? deleteField() : p, ...(abrir ? { enTicket: true } : {}) });
+      toast("¡Entregado! ✅");
+      if (abrir) abrirTicket({ donde: it.donde, para: it.pedidoPor });
+    }
+    if (b.dataset.a === "price"){
+      const p = await pedirPrecio(it, "Precio de la compra");
+      if (p === undefined) return;
+      await updateDoc(ref, { precio: p === null ? deleteField() : p });
+    }
+    if (b.dataset.a === "arch") await updateDoc(ref, { archivado: true });
+    if (b.dataset.a === "ent"){
+      await updateDoc(ref, { enTicket: !it.enTicket });
+      toast(it.enTicket ? "Contará en el resumen como encargo" : "No se contará dos veces: va en un ticket");
+    }
+    if (b.dataset.a === "del" && confirm("¿Borrar este encargo?")) await deleteDoc(ref);
+  } catch(err){ toast(errTxt(err)); }
+};
 
-  const desg=$('desg');desg.textContent='';
-  L.forEach(([t,v])=>{const r=document.createElement('div');const a=document.createElement('span'),b=document.createElement('span');
-    a.textContent=t;b.textContent=eur(v);r.append(a,b);desg.appendChild(r)});
-  const r=document.createElement('div');r.className='tot';const a=document.createElement('span'),b=document.createElement('span');
-  a.textContent='TOTAL';b.textContent=eur(total);r.append(a,b);desg.appendChild(r);
-
-  let aviso='';
-  if(aut&&usaPeaje&&!pea)aviso=' · ¡OJO! La ruta usa autopista de peaje: pon el importe del peaje.';
-  if(aut&&!usaPeaje)aviso=' · Esta ruta no pasa por peaje.';
-  txt($('pInfo'),'Ruta '+(aut?'por autopista ':'sin peajes ')+kmTxt(kmTot)+' (urbana '+kmTxt(kmU)+', interurbana '+kmTxt(kmI)+') · unos '+Math.round(ruta.duration/60)+' min · tarifa urbana '+bu+', interurbana '+bi+aviso);
-  $('precio').value=total.toFixed(2).replace('.',',');
-  ultimo={o,d,fecha,iv,esp,pea,aut};
-  montarMensaje();
+/* ---------- Total de la compra (ticket) ---------- */
+function hoyISO(){ const d = new Date(), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+// Reduce la foto en el móvil para que quepa en Firestore (máx. ~700 KB)
+function leerImagen(file){
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let lado = 1400, q = 0.7, data = "";
+      for (let i = 0; i < 8; i++){
+        const k = Math.min(1, lado / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        data = c.toDataURL("image/jpeg", q);
+        if (data.length < 700000) return ok(data);
+        if (q > 0.45) q -= 0.1; else lado = Math.round(lado * 0.8);
+      }
+      data.length < 950000 ? ok(data) : mal(new Error("La foto es demasiado grande."));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("No se pudo leer la foto.")); };
+    img.src = url;
+  });
 }
-$('aer').addEventListener('change',()=>{$('aer').dataset.tocado='1'});
-$('aut').addEventListener('change',()=>{$('peaBox').hidden=!$('aut').checked;if(!$('aut').checked)$('pea').value=0});
-$('calc').addEventListener('click',calcular);
+let fotoTicket = null, fotoPara = null;
+$("#tkFoto").onchange = async () => {
+  const f = $("#tkFoto").files[0]; fotoTicket = null; $("#tkPrev").classList.add("hide");
+  if (!f) return;
+  try { fotoTicket = await leerImagen(f); $("#tkPrev").src = fotoTicket; $("#tkPrev").classList.remove("hide"); }
+  catch(e){ return toast(e.message); }
+  leerTicketIA(fotoTicket);
+};
 
-// Mensaje para el cliente
-function mensaje(){
-  if(!ultimo)return'';
-  const f=ultimo.fecha.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-  let m='*Presupuesto de taxi*\n'+f+'\nOrigen: '+ultimo.o.nombre+'\nDestino: '+ultimo.d.nombre;
-  if(ultimo.iv)m+='\nIda y vuelta'+(ultimo.esp?' (espera '+ultimo.esp+' min)':'');
-  else if(ultimo.esp)m+='\nEspera: '+ultimo.esp+' min';
-  m+='\n\n*Precio: '+($('precio').value||'').trim()+' €*';
-  m+=ultimo.aut?(ultimo.pea?'\nPor autopista, peaje incluido.':'\nPor autopista; peajes aparte.'):'\nRuta sin peajes.';
-m+='\nPrecio orientativo según tarifas oficiales.';
-  m+='\n\n'+$('datos').value.trim();
-  return m;
+/* ----- Lectura del ticket con Gemini (Firebase AI Logic) ----- */
+const IA_VER = "13.4.0";
+const CATEGORIAS = ["Lácteos", "Panadería y bollería", "Carne y pescado", "Fruta y verdura", "Despensa", "Congelados", "Bebidas", "Dulces y snacks", "Limpieza", "Higiene y bebé", "Hogar", "Otros"];
+const IA_MODELOS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"];
+const IA_PROMPT = `Eres un lector de tickets de compra de España. Lee la foto y responde SOLO con JSON con esta forma:
+{"tienda": texto o null, "fecha": "AAAA-MM-DD" o null, "total": número o null,
+ "productos": [{"nombre": texto, "cantidad": número o null, "precio": número, "tipo": texto, "categoria": texto}]}
+- "precio" es el importe final de esa línea (ya multiplicado por la cantidad).
+- Usa punto como separador decimal. No incluyas subtotales, IVA, cambio, ni formas de pago como productos.
+- Escribe los nombres de producto de forma legible (por ejemplo "Leche entera 1L").
+- "tipo": el producto genérico, corto y en singular, para poder sumar (ej. "Leche", "Yogur", "Huevos", "Pan", "Plátano", "Detergente", "Papel higiénico").
+- "categoria": una de estas exactamente: ${CATEGORIAS.join(", ")}.
+- Si no puedes leer algo, pon null. No inventes nada.`;
+let iaModelo = null;
+async function modeloIA(nombre){
+  const A = await import(`https://www.gstatic.com/firebasejs/${IA_VER}/firebase-app.js`);
+  const I = await import(`https://www.gstatic.com/firebasejs/${IA_VER}/firebase-ai.js`);
+  const app2 = A.getApps().find(a => a.name === "ia") || A.initializeApp(firebaseConfig, "ia");
+  const ai = I.getAI(app2, { backend: new I.GoogleAIBackend() });
+  return I.getGenerativeModel(ai, { model: nombre, generationConfig: { responseMimeType: "application/json", temperature: 0 } });
 }
-function montarMensaje(){$('wa').href='https://wa.me/?text='+encodeURIComponent(mensaje())}
-$('precio').addEventListener('input',montarMensaje);
-$('wa').addEventListener('click',e=>{if(!ultimo){e.preventDefault();txt($('cInfo'),'Primero pulsa CALCULAR PRECIO.')}});
-$('cop').addEventListener('click',async()=>{
-  if(!ultimo){txt($('cInfo'),'Primero pulsa CALCULAR PRECIO.');return}
-  try{await navigator.clipboard.writeText(mensaje());txt($('cInfo'),'Texto copiado. Pégalo donde quieras.')}
-  catch(e){txt($('cInfo'),'No pude copiar. Usa el botón de WhatsApp.')}
+const num = v => { if (v == null || v === "") return null; const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[€\s]/g, "").replace(",", ".")); return isFinite(n) ? Math.round(n * 100) / 100 : null; };
+// Pide algo a Gemini probando modelos y reintentando si está saturado. Devuelve { txt, err }.
+async function iaPedir(partes, avisar){
+  let ultimoError = null, txtR = null;
+  const lista = iaModelo ? [iaModelo, ...IA_MODELOS.filter(x => x !== iaModelo)] : IA_MODELOS;
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  fuera:
+  for (const nombre of lista){
+    for (let intento = 0; intento < 2; intento++){
+      try {
+        const m = await modeloIA(nombre);
+        const r = await m.generateContent(partes);
+        txtR = r.response.text(); iaModelo = nombre; break fuera;
+      } catch(e){
+        ultimoError = e;
+        const msg = String(e?.message || e);
+        if (/not.?found|404|not supported|unsupported|NOT_FOUND/i.test(msg)) continue fuera;      // modelo no disponible: siguiente
+        if (/overloaded|\[503|UNAVAILABLE|\[500|INTERNAL/i.test(msg)){                         // saturado: reintenta
+          avisar && avisar(`🤖 Google está saturado, probando de nuevo…`);
+          await espera(2000); continue;
+        }
+        if (/\[429|quota|RESOURCE_EXHAUSTED/i.test(msg)) continue fuera;                          // cupo de ese modelo: siguiente
+        break fuera;                                                                             // otro error: parar
+      }
+    }
+  }
+  return { txt: txtR, err: ultimoError };
+}
+function iaMensajeError(e){
+  const m = String(e?.message || e || "");
+  return (/api-not-enabled|not been used|disabled|PERMISSION|403/i.test(m)
+      ? "No se pudo leer: falta activar «AI Logic» en la consola de Firebase. Puedes rellenarlo a mano."
+      : /overloaded|503|UNAVAILABLE/i.test(m)
+      ? "Los servidores gratuitos de Google están saturados ahora mismo. Vuelve a elegir la foto en un rato o rellénalo a mano."
+      : /quota|429|RESOURCE_EXHAUSTED/i.test(m)
+      ? "Se ha llegado al límite gratuito de lecturas por ahora. Prueba en un rato o rellénalo a mano."
+      : "No se pudo leer el ticket. Puedes rellenarlo a mano.") + " · Detalle: " + (m || "sin respuesta").slice(0, 220);
+}
+const leerJSON = t => JSON.parse(String(t).replace(/^```(json)?/i, "").replace(/```$/, "").trim());
+async function leerTicketIA(dataUrl){
+  const est = $("#tkIA");
+  est.className = "ia-est"; est.textContent = "🤖 Leyendo el ticket…";
+  const parte = { inlineData: { data: dataUrl.split(",")[1], mimeType: "image/jpeg" } };
+  const { txt: txtR, err } = await iaPedir([IA_PROMPT, parte], t => { est.textContent = t; });
+  if (txtR == null){
+    est.className = "ia-est err"; est.textContent = iaMensajeError(err);
+    console.warn("IA ticket:", err);
+    return;
+  }
+  let j;
+  try { j = leerJSON(txtR); }
+  catch { est.className = "ia-est err"; est.textContent = "No entendí bien el ticket. Rellénalo a mano."; return; }
+  const total = num(j.total);
+  if (total != null && !$("#tkTotal").value.trim()) $("#tkTotal").value = String(total).replace(".", ",");
+  if (j.tienda && !$("#tkDonde").value.trim()) $("#tkDonde").value = String(j.tienda).slice(0, 30);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(j.fecha || "") && j.fecha <= hoyISO()) $("#tkFecha").value = j.fecha;
+  const pr = Array.isArray(j.productos) ? j.productos : [];
+  prodTicket = pr.slice(0, 150).map(x => ({ n: String(x.nombre || "").trim().slice(0, 60), c: num(x.cantidad), p: num(x.precio),
+    t: x.tipo ? String(x.tipo).trim().slice(0, 30) : null, g: CATEGORIAS.includes(x.categoria) ? x.categoria : (x.tipo ? "Otros" : null) })).filter(x => x.n);
+  pintarProd();
+  est.className = "ia-est";
+  est.textContent = `✅ Leído: ${prodTicket.length} producto${prodTicket.length === 1 ? "" : "s"}${total != null ? " · total " + eur(total) : ""}. Revísalo antes de guardar.`;
+}
+
+/* ----- Editor de productos del ticket ----- */
+let prodTicket = [];
+function pintarProd(){
+  $("#tkProd").innerHTML = prodTicket.map((x, k) => `<div class="prod" data-k="${k}">
+    <input class="pn" value="${esc(x.n)}" placeholder="Producto" maxlength="60">
+    <input class="pp" value="${x.p != null ? String(x.p).replace(".", ",") : ""}" placeholder="€" inputmode="decimal">
+    <button data-k="${k}" aria-label="Quitar">✕</button></div>`).join("");
+  sumaProd();
+}
+function leerProdInputs(){
+  $("#tkProd").querySelectorAll(".prod").forEach(row => {
+    const k = +row.dataset.k; if (!prodTicket[k]) return;
+    const nuevoN = row.querySelector(".pn").value.trim();
+    if (nuevoN !== prodTicket[k].n){ prodTicket[k].t = null; prodTicket[k].g = null; } // si cambias el nombre, se vuelve a clasificar
+    prodTicket[k].n = nuevoN;
+    prodTicket[k].p = num(row.querySelector(".pp").value);
+  });
+}
+function sumaProd(){
+  const el = $("#tkSuma");
+  if (!prodTicket.length){ el.textContent = ""; return; }
+  const suma = prodTicket.reduce((a, x) => a + (x.p || 0), 0);
+  const tot = leerPrecio($("#tkTotal").value);
+  const dif = tot != null ? Math.abs(tot - suma) : 0;
+  el.className = "suma" + (tot != null && dif > 0.05 ? " mal" : "");
+  el.textContent = `Suma de productos: ${eur(suma)}` + (tot != null && dif > 0.05 ? ` · no cuadra con el total (${eur(tot)}), puede haber descuentos o algo mal leído` : "");
+}
+$("#tkProd").addEventListener("input", () => { leerProdInputs(); sumaProd(); });
+$("#tkTotal").addEventListener("input", sumaProd);
+$("#tkProd").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  leerProdInputs(); prodTicket.splice(+b.dataset.k, 1); pintarProd();
 });
+$("#tkAddProd").onclick = () => { leerProdInputs(); prodTicket.push({ n: "", c: null, p: null }); pintarProd();
+  const ins = $("#tkProd").querySelectorAll(".pn"); ins[ins.length - 1]?.focus(); };
+async function guardarFoto(id, data){
+  await setDoc(doc(db, "familias", familia.id, "fotos", id), { data, creadoPor: user.uid, creado: serverTimestamp() });
+  await updateDoc(doc(db, "familias", familia.id, "items", id), { foto: true });
 }
+$("#fotoTarde").onchange = async () => {
+  const f = $("#fotoTarde").files[0]; if (!f || !fotoPara) return;
+  try { toast("Guardando foto…"); await guardarFoto(fotoPara, await leerImagen(f)); toast("Foto guardada 📷"); }
+  catch(e){ toast(e.message?.includes("permission") || String(e.code).includes("permission") ? "Falta actualizar las reglas de Firebase para las fotos." : errTxt(e)); }
+  fotoPara = null;
+};
+async function verTicket(id){
+  const t = tickets.find(x => x.id === id) || {};
+  $("#sfTit").textContent = "🧾 " + (t.donde || "Ticket") + " · " + eur(t.total);
+  const pr = t.productos || [];
+  $("#sfProd").innerHTML = pr.length ? `<div class="box" style="margin-top:8px">${pr.map(x => `<div class="linea">
+      <div class="t">${esc(x.n)}${x.c && x.c !== 1 ? ` <small style="display:inline">×${esc(x.c)}</small>` : ""}</div>
+      <div class="v">${x.p != null ? eur(x.p) : ""}</div></div>`).join("")}</div>` : "";
+  $("#sfImg").classList.add("hide");
+  $("#sFoto").classList.remove("hide");
+  if (!t.foto){ $("#sfCargando").classList.add("hide"); return; }
+  $("#sfCargando").textContent = "Cargando foto…"; $("#sfCargando").classList.remove("hide");
+  try {
+    const sn = await getDoc(doc(db, "familias", familia.id, "fotos", id));
+    if (!sn.exists()) { $("#sfCargando").textContent = "No se encuentra la foto."; return; }
+    $("#sfImg").src = sn.data().data; $("#sfImg").classList.remove("hide"); $("#sfCargando").classList.add("hide");
+  } catch(e){ $("#sfCargando").textContent = "No se pudo cargar la foto."; }
+}
+function abrirTicket(pre){
+  const miembros = familia.miembros || [];
+  const opt = (v, t, selv) => `<option value="${esc(v)}"${v === selv ? " selected" : ""}>${esc(t)}</option>`;
+  $("#tkPago").innerHTML = miembros.map(uid => opt(uid, nombreDe(uid) + (uid === user.uid ? " (yo)" : ""), user.uid)).join("");
+  const paraSel = pre.para && miembros.includes(pre.para) ? pre.para : "familia";
+  $("#tkPara").innerHTML = opt("familia", "Toda la familia", paraSel) + miembros.map(uid => opt(uid, nombreDe(uid), paraSel)).join("");
+  const usados = [...new Set(items.map(i => i.donde).filter(Boolean))];
+  $("#dlDonde").innerHTML = [...new Set([...usados, ...DONDE_BASE])].map(d => `<option value="${esc(d)}">`).join("");
+  $("#tkTotal").value = ""; $("#tkDonde").value = pre.donde && pre.donde !== "Otro" ? pre.donde : "";
+  $("#tkFecha").value = hoyISO(); $("#tkNota").value = "";
+  $("#tkFoto").value = ""; fotoTicket = null; $("#tkPrev").classList.add("hide");
+  $("#tkIA").className = "ia-est hide"; prodTicket = []; pintarProd();
+  $("#sTicket").classList.remove("hide");
+  setTimeout(() => $("#tkTotal").focus(), 150);
+}
+$("#tkOk").onclick = async () => {
+  const total = leerPrecio($("#tkTotal").value);
+  if (total === null || total <= 0) return toast("Escribe el total del ticket.");
+  const pagoPor = $("#tkPago").value, para = $("#tkPara").value;
+  const donde = $("#tkDonde").value.trim();
+  $("#sTicket").classList.add("hide");
+  const foto = fotoTicket; fotoTicket = null;
+  leerProdInputs();
+  const productos = prodTicket.filter(x => x.n).map(x => { const o = { n: x.n }; if (x.p != null) o.p = x.p; if (x.c != null) o.c = x.c; if (x.t) o.t = x.t; if (x.g) o.g = x.g; return o; });
+  try {
+    const nuevo = await addDoc(collection(db, "familias", familia.id, "items"), {
+      tipo: "ticket", total,
+      donde: donde ? donde.charAt(0).toUpperCase() + donde.slice(1) : "",
+      pagoPor, pagoPorNombre: nombreDe(pagoPor),
+      para, paraNombre: para === "familia" ? "Toda la familia" : nombreDe(para),
+      fecha: $("#tkFecha").value || hoyISO(),
+      nota: $("#tkNota").value.trim(),
+      ...(productos.length ? { productos } : {}),
+      creadoPor: user.uid, creado: serverTimestamp()
+    });
+    if (foto){
+      try { toast("Guardando foto…"); await guardarFoto(nuevo.id, foto); }
+      catch(e){ toast("Ticket guardado, pero la foto no: falta actualizar las reglas de Firebase.", 5000); return; }
+    }
+    toast("Ticket guardado 🧾");
+  } catch(e){ toast(errTxt(e)); }
+};
+
+/* ---------- Nuevo encargo ---------- */
+let urgSel = "normal";
+$("#nUrg").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  urgSel = b.dataset.v;
+  $("#nUrg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+};
+$("#bNuevo").onclick = () => {
+  const usados = [...new Set(items.map(i => i.donde).filter(Boolean))];
+  $("#dlDonde").innerHTML = [...new Set([...usados, ...DONDE_BASE])].map(d => `<option value="${esc(d)}">`).join("");
+  $("#nQue").value = ""; $("#nDet").value = ""; $("#nDonde").value = "";
+  urgSel = "normal";
+  $("#nUrg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === "normal"));
+  $("#sNuevo").classList.remove("hide");
+  setTimeout(() => $("#nQue").focus(), 150);
+};
+$("#bGuardar").onclick = async () => {
+  const que = $("#nQue").value.trim();
+  if (!que) return toast("Escribe qué necesitas.");
+  const donde = $("#nDonde").value.trim();
+  $("#sNuevo").classList.add("hide");
+  try {
+    await addDoc(collection(db, "familias", familia.id, "items"), {
+      que, detalle: $("#nDet").value.trim(),
+      donde: donde ? donde.charAt(0).toUpperCase() + donde.slice(1) : "Otro",
+      urgencia: urgSel, estado: "pendiente",
+      pedidoPor: user.uid, pedidoPorNombre: nombreDe(user.uid),
+      creado: serverTimestamp()
+    });
+  } catch(e){ toast(errTxt(e)); }
+};
+
+/* ---------- Panel familia ---------- */
+const esAdmin = () => familia?.creadoPor === user.uid;
+function pintarFamilia(){
+  $("#sfNombre").textContent = familia.nombre;
+  $("#sfCodigo").textContent = familia.codigo;
+  const admin = esAdmin();
+  const btn = (a, uid, txt) => `<button class="mb ${a}" data-m="${a}" data-uid="${uid}">${txt}</button>`;
+  const fila = (uid, extra, botones) => `<li><span class="dot" style="--c:${colorDe(uid)}"></span>
+    <span class="mn">${esc(nombreDe(uid))}${extra}</span>${admin && uid !== user.uid ? botones : ""}</li>`;
+  const etiqueta = uid => {
+    const t = [uid === user.uid && "tú", uid === familia.creadoPor && "admin"].filter(Boolean).join(", ");
+    return t ? ` <small>(${t})</small>` : "";
+  };
+  const paus = familia.pausados || [], fuera = familia.expulsados || [];
+  let html = familia.miembros.map(uid => fila(uid, etiqueta(uid),
+    btn("pausar", uid, "⏸ Pausar") + btn("quitar", uid, "✖ Quitar"))).join("");
+  if (paus.length) html += `<li class="sub-h">En pausa</li>` + paus.map(uid => fila(uid, "",
+    btn("activar", uid, "▶ Activar") + btn("quitar", uid, "✖ Quitar"))).join("");
+  if (admin && fuera.length) html += `<li class="sub-h">Quitados</li>` + fuera.map(uid => fila(uid, "",
+    btn("readmitir", uid, "Permitir volver"))).join("");
+  if (admin && (familia.miembros.length > 1 || paus.length))
+    html += `<li class="sub-h" style="text-transform:none;font-weight:400">⏸ Pausar: deja de ver la lista hasta que lo actives.<br>✖ Quitar: sale de la familia y no puede volver a entrar con el código.</li>`;
+  $("#sfMiembros").innerHTML = html;
+}
+$("#sfMiembros").onclick = async e => {
+  const b = e.target.closest("button[data-m]"); if (!b || !esAdmin()) return;
+  const accion = b.dataset.m, uid = b.dataset.uid, nombre = nombreDe(uid);
+  const pregunta = {
+    pausar: `¿Pausar a ${nombre}? No verá la lista hasta que lo actives.`,
+    quitar: `¿Quitar a ${nombre} de la familia? No podrá volver a entrar con el código, salvo que le permitas volver.`
+  }[accion];
+  if (pregunta && !confirm(pregunta)) return;
+  const ref = doc(db, "familias", familia.id);
+  const bt = writeBatch(db);
+  if (accion === "pausar")    bt.update(ref, { miembros: arrayRemove(uid), pausados: arrayUnion(uid) });
+  if (accion === "activar")   bt.update(ref, { pausados: arrayRemove(uid), miembros: arrayUnion(uid) });
+  if (accion === "quitar")    bt.update(ref, { miembros: arrayRemove(uid), pausados: arrayRemove(uid), expulsados: arrayUnion(uid) });
+  if (accion === "readmitir") bt.update(ref, { expulsados: arrayRemove(uid) });
+  // Lo que se iba a llevar esa persona vuelve a quedar pendiente
+  if (accion === "pausar" || accion === "quitar")
+    items.filter(i => i.estado === "encargado" && i.encargadoPor === uid).forEach(i =>
+      bt.update(doc(db, "familias", familia.id, "items", i.id),
+        { estado: "pendiente", encargadoPor: deleteField(), encargadoPorNombre: deleteField(), encargadoEn: deleteField() }));
+  try {
+    await bt.commit();
+    toast({ pausar: `${nombre} está en pausa ⏸`, activar: `${nombre} vuelve a estar activo ▶`,
+      quitar: `${nombre} ya no está en la familia`, readmitir: `${nombre} puede volver a unirse con el código` }[accion]);
+  } catch(err){ toast(errTxt(err)); }
+};
+$("#bFamilia").onclick = () => $("#sFam").classList.remove("hide");
+$("#bCompartir").onclick = async () => {
+  const txt = `Únete a "${familia.nombre}" en MisRecados con el código ${familia.codigo}\n${location.origin + location.pathname}`;
+  if (navigator.share) { try { await navigator.share({ text: txt }); } catch{} }
+  else { await navigator.clipboard.writeText(txt); toast("Invitación copiada."); }
+};
+async function dejarFamilia(){
+  const aviso = esAdmin() && familia.miembros.length > 1
+    ? "Eres quien gestiona la familia: si sales, nadie podrá pausar ni quitar miembros. ¿Salir igualmente?"
+    : "¿Salir de esta familia? Dejarás de ver sus encargos.";
+  if (!confirm(aviso)) return;
+  const fid = familia.id;
+  cerrarHojas(); pararEscuchas(); ver("vCarga");
+  try {
+    await updateDoc(doc(db, "familias", fid), {
+      miembros: arrayRemove(user.uid), pausados: arrayRemove(user.uid),
+      [`miembrosInfo.${user.uid}`]: deleteField()
+    });
+    await setDoc(doc(db, "usuarios", user.uid), { familiaId: null }, { merge: true });
+    ver("vFamilia");
+  } catch(e){ toast(errTxt(e)); entrarFamilia(fid); }
+}
+$("#bDejar").onclick = dejarFamilia; $("#bDejar2").onclick = dejarFamilia;
+
+/* Cerrar hojas */
+document.querySelectorAll(".back").forEach(bk => bk.addEventListener("click", e => {
+  if (e.target === bk || e.target.hasAttribute("data-close")) bk.classList.add("hide");
+}));
+
+/* Service worker */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
