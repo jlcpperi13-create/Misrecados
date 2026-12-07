@@ -844,6 +844,7 @@ async function leerTicketIA(dataUrl){
       : /quota|429|RESOURCE_EXHAUSTED/i.test(m)
       ? "Se ha llegado al límite gratuito de lecturas por ahora. Prueba en un rato o rellénalo a mano."
       : "No se pudo leer el ticket. Puedes rellenarlo a mano.";
+    est.textContent += " · Detalle: " + (m || "sin respuesta").slice(0, 220);
     console.warn("IA ticket:", ultimoError);
     return;
   }
